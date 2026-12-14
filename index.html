@@ -114,6 +114,29 @@
     .interactive-answer { min-height:1.5em; margin:.6rem 0 1rem; color:var(--answer); }
     .interactive-answer strong { color:var(--ink); }
     .interactive-answer.no-data { padding:.75rem 1rem; border-left:3px solid var(--gold); background:var(--surface-soft); color:var(--note); }
+    .explore-actions { display:flex; flex-wrap:wrap; gap:.6rem; margin:.25rem 0 1rem; }
+    .action-button { min-height:2.55rem; padding:.45rem .8rem; border:1px solid var(--line); border-radius:.45rem; background:var(--surface-soft); color:var(--ink); font:inherit; font-size:.88rem; font-weight:650; cursor:pointer; }
+    .action-button:hover { border-color:var(--accent); }
+    .action-button:focus-visible { outline:3px solid var(--gold); outline-offset:2px; }
+    .explore-controls { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr)); gap:.8rem; margin:1rem 0 1.2rem; }
+    .distance-control { grid-column:1/-1; }
+    .distance-inputs { display:grid; grid-template-columns:1fr 1fr; gap:.8rem; }
+    .distance-slider { height:2.1rem; margin:.35rem .45rem .1rem; position:relative; }
+    .distance-slider::before,.distance-fill { position:absolute; top:.88rem; height:.35rem; border-radius:1rem; }
+    .distance-slider::before { left:0; right:0; background:var(--track); content:""; }
+    .distance-fill { background:var(--bar); }
+    .distance-slider input[type="range"] { appearance:none; -webkit-appearance:none; position:absolute; inset:0; width:100%; margin:0; background:transparent; pointer-events:none; }
+    .distance-slider input[type="range"]::-webkit-slider-runnable-track { height:.35rem; background:transparent; }
+    .distance-slider input[type="range"]::-moz-range-track { height:.35rem; background:transparent; }
+    .distance-slider input[type="range"]::-webkit-slider-thumb { appearance:none; -webkit-appearance:none; width:1.15rem; height:1.15rem; margin-top:-.4rem; border:2px solid var(--surface); border-radius:50%; background:var(--accent); box-shadow:0 0 0 1px var(--accent); pointer-events:auto; cursor:grab; }
+    .distance-slider input[type="range"]::-moz-range-thumb { width:.85rem; height:.85rem; border:2px solid var(--surface); border-radius:50%; background:var(--accent); box-shadow:0 0 0 1px var(--accent); pointer-events:auto; cursor:grab; }
+    .explore-metrics { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.8rem; margin:1.1rem 0; }
+    .explore-metric { min-width:0; padding:.8rem 1rem; border:1px solid var(--line); border-radius:.6rem; background:var(--surface-soft); }
+    .explore-metric dt { color:var(--muted); font-size:.84rem; }
+    .explore-metric dd { margin:.1rem 0 0; font-size:clamp(1.25rem,3vw,1.8rem); font-weight:750; font-variant-numeric:tabular-nums; }
+    .explore-chart .metric-value { white-space:normal; text-align:right; }
+    .explore-chart .metric-chart li { grid-template-columns:minmax(7rem,11rem) minmax(5rem,1fr) auto; }
+    .explore-status { min-height:1.4em; color:var(--muted); font-size:.86rem; }
     .interactive-chart[hidden] { display:none!important; }
     .chart-empty { margin:1rem 0 0; padding:.8rem 1rem; border-left:3px solid var(--gold); background:var(--surface-soft); color:var(--note); }
     .svg-scroll { overflow-x:auto; margin-top:1rem; }
@@ -131,6 +154,7 @@
     footer p+p { margin-top:.35rem; } footer a { color:var(--link); text-underline-offset:.2em; }
     @media(max-width:38rem) { .overview { grid-template-columns:1fr 1fr; } .overview div:last-child { grid-column:1/-1; } .chart li { grid-template-columns:minmax(7rem,8rem) minmax(2.5rem,1fr) 6.3rem; gap:.45rem; font-size:.8rem; } }
     @media(max-width:38rem) { .interactive-controls { grid-template-columns:1fr; } .monthly-chart,.histogram-chart { min-width:620px; } }
+    @media(max-width:38rem) { .explore-metrics,.distance-inputs { grid-template-columns:1fr; } .explore-chart .metric-chart li { grid-template-columns:minmax(6.5rem,1fr) auto; } .explore-chart .metric-chart .metric-track { grid-column:1/-1; grid-row:2; } .explore-chart .metric-chart .metric-value { grid-column:2; grid-row:1; } }
   </style>
 </head>
 <body>
@@ -257,6 +281,44 @@
           <div class="svg-scroll"><svg class="histogram-chart" id="q10-chart" viewBox="0 0 960 430" role="img" aria-label="Q10 distribution of miles_to_campus with median marked"><title>Distance to campus histogram</title><desc>Histogram of eligible sales by miles_to_campus with a vertical line marking the median distance.</desc></svg></div>
         </div>
       </section>
+      <section class="section" aria-labelledby="explore-heading" id="explore">
+        <div class="section-head"><div><span class="qtag">Explore</span><h2 id="explore-heading">Explore the Housing Market</h2></div></div>
+        <div class="panel">
+          <p class="subtitle">Explore valid-price sales ($10,000–$5,000,000, inclusive). Filters work together and do not change Q1–Q10.</p>
+          <div class="explore-actions">
+            <button class="action-button" id="explore-copy-link" type="button">Copy Shareable Link</button>
+            <button class="action-button" id="explore-reset" type="button">Reset Filters</button>
+          </div>
+          <p class="explore-status" id="explore-action-status" role="status" aria-live="polite"></p>
+          <div class="explore-controls">
+            <label class="control" for="explore-campus">Campus area<select id="explore-campus"></select></label>
+            <label class="control" for="explore-city">City<select id="explore-city"></select></label>
+            <label class="control" for="explore-year">Sale year<select id="explore-year"></select></label>
+            <label class="control" for="explore-beds">Exact bedroom count<select id="explore-beds"></select></label>
+            <label class="control" for="explore-min-price">Minimum sale price (USD)<input id="explore-min-price" type="number" min="10000" max="5000000" step="any" inputmode="decimal"></label>
+            <label class="control" for="explore-max-price">Maximum sale price (USD)<input id="explore-max-price" type="number" min="10000" max="5000000" step="any" inputmode="decimal"></label>
+            <label class="control" for="explore-garage">Garage<select id="explore-garage"><option value="any">Any</option><option value="yes">Yes</option><option value="no">No</option><option value="unknown">Unknown</option></select></label>
+            <div class="control distance-control">
+              <span>Distance from campus (miles)</span>
+              <div class="distance-slider" aria-label="Distance range slider">
+                <span class="distance-fill" id="explore-distance-fill" aria-hidden="true"></span>
+                <input id="explore-distance-min-range" type="range" aria-label="Minimum distance from campus">
+                <input id="explore-distance-max-range" type="range" aria-label="Maximum distance from campus">
+              </div>
+              <div class="distance-inputs">
+                <label class="control" for="explore-distance-min-number">Minimum miles<input id="explore-distance-min-number" type="text" inputmode="decimal" autocomplete="off"></label>
+                <label class="control" for="explore-distance-max-number">Maximum miles<input id="explore-distance-max-number" type="text" inputmode="decimal" autocomplete="off"></label>
+              </div>
+            </div>
+          </div>
+          <div class="explore-metrics" aria-live="polite">
+            <dl class="explore-metric"><dt>Matching sales</dt><dd id="explore-count">—</dd></dl>
+            <dl class="explore-metric"><dt>Median sale price</dt><dd id="explore-median">—</dd></dl>
+          </div>
+          <p class="interactive-answer" id="explore-answer" aria-live="polite"></p>
+          <div class="explore-chart"><ol class="metric-chart" id="explore-city-chart" aria-label="Median sale price by city for filtered sales"></ol></div>
+        </div>
+      </section>
     </div>
     <footer>
       <p>Source: College-town home sales dataset, version 1.0 (2026). University of Illinois-Deloitte Foundation Center for Business Emerging Technologies.</p>
@@ -311,8 +373,8 @@
       const cityAt = header.indexOf('city'), stateAt = header.indexOf('state'), priceAt = header.indexOf('sale_price');
       const universityAt=header.indexOf('university'), saleDateAt=header.indexOf('sale_date');
       const listDateAt=header.indexOf('list_date'), contractDateAt=header.indexOf('contract_date');
-      const taxAt=header.indexOf('tax_annual_amount'), bedsAt=header.indexOf('beds'), milesAt=header.indexOf('miles_to_campus');
-      if ([cityAt,stateAt,priceAt,universityAt,saleDateAt,listDateAt,contractDateAt,taxAt,bedsAt,milesAt].includes(-1)) throw new Error('Missing sales columns');
+      const taxAt=header.indexOf('tax_annual_amount'), bedsAt=header.indexOf('beds'), milesAt=header.indexOf('miles_to_campus'), garageAt=header.indexOf('has_garage');
+      if ([cityAt,stateAt,priceAt,universityAt,saleDateAt,listDateAt,contractDateAt,taxAt,bedsAt,milesAt,garageAt].includes(-1)) throw new Error('Missing sales columns');
       const groups = new Map(), campusGroups = new Map(), records=[]; let total=0, eligible=0, q6Eligible=0;
       const optionalNumber=value=>value===''||!Number.isFinite(Number(value))?null:Number(value);
       for (const row of rows) {
@@ -343,7 +405,8 @@
         if (validPrice && tax!==null && Number.isFinite(tax) && tax>0 && tax<price*.10) {
           campus.taxTotal+=tax; campus.saleTotal+=price; campus.taxRows++; q6Eligible++;
         }
-        records.push({cityLabel:label,university:university||null,price:row[priceAt]===''?null:price,validPrice,beds:optionalNumber(row[bedsAt]),saleDate:row[saleDateAt]||null,listDate:row[listDateAt]||null,contractDate:row[contractDateAt]||null,miles:optionalNumber(row[milesAt])});
+        const garage=row[garageAt]==='1'?true:row[garageAt]==='0'?false:null;
+        records.push({cityLabel:label,university:university||null,price:row[priceAt]===''?null:price,validPrice,beds:optionalNumber(row[bedsAt]),saleDate:row[saleDateAt]||null,listDate:row[listDateAt]||null,contractDate:row[contractDateAt]||null,miles:optionalNumber(row[milesAt]),garage});
       }
       if (!total) throw new Error('No sales records');
       const cities = Array.from(groups.values(), city => {
@@ -689,6 +752,152 @@
       document.getElementById('q10-beds').addEventListener('input',()=>renderQ10Interactive(records));
       renderQ7Interactive(records); renderQ8Interactive(records); renderQ9Interactive(records); renderQ10Interactive(records);
     }
+    function setupExplore(records) {
+      const ids={campus:'explore-campus',city:'explore-city',year:'explore-year',beds:'explore-beds',minPrice:'explore-min-price',maxPrice:'explore-max-price',minMiles:'explore-distance-min-number',maxMiles:'explore-distance-max-number',garage:'explore-garage'};
+      const distanceValues=records.map(row=>row.miles).filter(value=>value!==null);
+      const distanceMin=Math.min(...distanceValues),distanceMax=Math.max(...distanceValues);
+      const selects={
+        campus:[...new Set(records.map(row=>row.university).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'en-US')),
+        city:[...new Set(records.map(row=>row.cityLabel).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'en-US')),
+        year:[...new Set(records.map(row=>{const date=isoDateParts(row.saleDate);return date?date.year:null;}).filter(value=>value!==null))].sort((a,b)=>a-b),
+        beds:[...new Set(records.map(row=>row.beds).filter(value=>value!==null))].sort((a,b)=>a-b)
+      };
+      const defaults={campus:'all',city:'all',year:'all',beds:'all',minPrice:String(minimumPrice),maxPrice:String(maximumPrice),minMiles:String(distanceMin),maxMiles:String(distanceMax),garage:'any'};
+      const params=new URLSearchParams(location.search);
+      for(const key of ['campus','city','year','beds','minPrice','maxPrice','minMiles','maxMiles','garage']) {
+        if(!params.has(key)) continue;
+        const value=params.get(key);
+        if(['campus','city'].includes(key)&& (value==='all'||selects[key].includes(value))) defaults[key]=value;
+        else if(['year','beds'].includes(key)&& (value==='all'||selects[key].some(item=>String(item)===value))) defaults[key]=value;
+        else if(['minPrice','maxPrice'].includes(key)&&value!==''&&Number.isFinite(Number(value))&&Number(value)>=minimumPrice&&Number(value)<=maximumPrice) defaults[key]=value;
+        else if(['minMiles','maxMiles'].includes(key)&&value!==''&&Number.isFinite(Number(value))&&Number(value)>=distanceMin&&Number(value)<=distanceMax) defaults[key]=value;
+        else if(key==='garage'&&['any','yes','no','unknown'].includes(value)) defaults[key]=value;
+      }
+      if(Number(defaults.minPrice)>Number(defaults.maxPrice)) { defaults.minPrice=String(minimumPrice); defaults.maxPrice=String(maximumPrice); }
+      if(Number(defaults.minMiles)>Number(defaults.maxMiles)) { defaults.minMiles=String(distanceMin); defaults.maxMiles=String(distanceMax); }
+      for(const key of ['campus','city','year','beds']) {
+        const select=document.getElementById(ids[key]);
+        select.replaceChildren();
+        const any=document.createElement('option'); any.value='all'; any.textContent=key==='campus'?'All campus areas':key==='city'?'All cities':key==='year'?'All years':'Any bedroom count'; select.append(any);
+        for(const value of selects[key]) { const option=document.createElement('option'); option.value=String(value); option.textContent=String(value); select.append(option); }
+        select.value=defaults[key];
+      }
+      const minRange=document.getElementById('explore-distance-min-range'),maxRange=document.getElementById('explore-distance-max-range');
+      for(const range of [minRange,maxRange]) { range.min=String(distanceMin); range.max=String(distanceMax); range.step='any'; }
+      minRange.value=defaults.minMiles;maxRange.value=defaults.maxMiles;
+      for(const key of ['minPrice','maxPrice']) document.getElementById(ids[key]).value=defaults[key];
+      for(const key of ['minMiles','maxMiles']) document.getElementById(ids[key]).value=defaults[key];
+      document.getElementById(ids.garage).value=defaults.garage;
+
+      const getValues=()=>({
+        campus:document.getElementById(ids.campus).value,city:document.getElementById(ids.city).value,year:document.getElementById(ids.year).value,beds:document.getElementById(ids.beds).value,
+        minPrice:document.getElementById(ids.minPrice).value.trim(),maxPrice:document.getElementById(ids.maxPrice).value.trim(),
+        minMiles:document.getElementById(ids.minMiles).value.trim(),maxMiles:document.getElementById(ids.maxMiles).value.trim(),garage:document.getElementById(ids.garage).value
+      });
+      const writeUrl=values=>{
+        const next=new URLSearchParams(); for(const [key,value] of Object.entries(values)) next.set(key,value);
+        const url=location.pathname+'?'+next.toString()+location.hash; history.replaceState(null,'',url);
+      };
+      const minDistanceInput=document.getElementById(ids.minMiles),maxDistanceInput=document.getElementById(ids.maxMiles);
+      const syncDistance=(fromRange)=>{
+        let low=Number(minRange.value),high=Number(maxRange.value);
+        if(low>high) { if(fromRange==='min') high=low; else low=high; }
+        minRange.value=String(low);maxRange.value=String(high);
+        if(fromRange!=='input-min') minDistanceInput.value=String(low);
+        if(fromRange!=='input-max') maxDistanceInput.value=String(high);
+        const span=distanceMax-distanceMin||1,fill=document.getElementById('explore-distance-fill');
+        fill.style.left=((low-distanceMin)/span*100)+'%';fill.style.width=((high-low)/span*100)+'%';
+      };
+      const renderExplore=()=>{
+        const values=getValues();
+        writeUrl(values);
+        const lowPrice=Number(values.minPrice),highPrice=Number(values.maxPrice),lowMiles=Number(values.minMiles),highMiles=Number(values.maxMiles);
+        const validInputs=values.minPrice!==''&&values.maxPrice!==''&&Number.isFinite(lowPrice)&&Number.isFinite(highPrice)&&lowPrice>=minimumPrice&&highPrice<=maximumPrice&&lowPrice<=highPrice&&values.minMiles!==''&&values.maxMiles!==''&&Number.isFinite(lowMiles)&&Number.isFinite(highMiles)&&lowMiles>=distanceMin&&highMiles<=distanceMax&&lowMiles<=highMiles;
+        const inactiveDistance=lowMiles<=distanceMin&&highMiles>=distanceMax;
+        const matches=validInputs?records.filter(row=>{
+          if(!row.validPrice||row.price===null||row.price<lowPrice||row.price>highPrice) return false;
+          if(values.campus!=='all'&&row.university!==values.campus) return false;
+          if(values.city!=='all'&&row.cityLabel!==values.city) return false;
+          if(values.year!=='all'&&(!row.saleDate||Number(row.saleDate.slice(0,4))!==Number(values.year))) return false;
+          if(values.beds!=='all'&&(row.beds===null||row.beds!==Number(values.beds))) return false;
+          if(!inactiveDistance&&(row.miles===null||row.miles<lowMiles||row.miles>highMiles)) return false;
+          if(values.garage==='yes'&&row.garage!==true) return false;
+          if(values.garage==='no'&&row.garage!==false) return false;
+          if(values.garage==='unknown'&&row.garage!==null) return false;
+          return true;
+        }):[];
+        const countNode=document.getElementById('explore-count'),medianNode=document.getElementById('explore-median'),answer=document.getElementById('explore-answer'),chart=document.getElementById('explore-city-chart');
+        countNode.textContent=integer.format(matches.length); chart.replaceChildren();
+        if(!validInputs) {
+          medianNode.textContent='—'; answer.textContent='Enter a valid inclusive price and distance range within the available limits.'; answer.classList.add('no-data'); return;
+        }
+        if(!matches.length) { medianNode.textContent='—'; answer.textContent='No sales match these filters. Try widening one or more selections.'; answer.classList.add('no-data'); return; }
+        const overallMedian=median(matches.map(row=>row.price)); medianNode.textContent=inputDollars.format(overallMedian); answer.classList.remove('no-data');
+        answer.textContent=saleNoun(matches.length)+' match these filters; the median sale price is '+inputDollars.format(overallMedian)+'.';
+        const groups=new Map(); for(const row of matches) { if(!groups.has(row.cityLabel)) groups.set(row.cityLabel,[]); groups.get(row.cityLabel).push(row.price); }
+        const cities=[...groups].map(([label,prices])=>({label,prices,median:median(prices)})).sort((a,b)=>b.median-a.median||a.label.localeCompare(b.label,'en-US'));
+        const max=Math.max(...cities.map(city=>city.median));
+        for(const city of cities) {
+          const li=document.createElement('li'); const label=el('span',city.label,'metric-label');
+          const value=el('span',inputDollars.format(city.median)+' · '+saleNoun(city.prices.length),'metric-value');
+          const track=document.createElement('span');track.className='metric-track';track.setAttribute('aria-hidden','true');
+          const bar=document.createElement('span');bar.className='metric-bar neutral';bar.style.width=(city.median/max*100)+'%';track.append(bar);
+          li.title=city.label+': median '+inputDollars.format(city.median)+' among '+saleNoun(city.prices.length); li.append(label,value,track);chart.append(li);
+        }
+      };
+      syncDistance();
+      for(const key of ['campus','city','year','beds','garage']) document.getElementById(ids[key]).addEventListener('change',renderExplore);
+      for(const key of ['minPrice','maxPrice']) document.getElementById(ids[key]).addEventListener('input',renderExplore);
+      const distanceSlider=document.querySelector('.distance-slider');
+      let pointerHandle=null,nextEqualHandle='min';
+      const distanceAtPointer=event=>{
+        const rect=distanceSlider.getBoundingClientRect(),fraction=Math.max(0,Math.min(1,(event.clientX-rect.left)/rect.width));
+        return distanceMin+fraction*(distanceMax-distanceMin);
+      };
+      const setDistanceFromPointer=event=>{
+        if(!pointerHandle) return;
+        const value=distanceAtPointer(event),low=Number(minRange.value),high=Number(maxRange.value);
+        if(pointerHandle===minRange) { minRange.value=String(value);if(value>high) maxRange.value=String(value);syncDistance('min'); }
+        else { maxRange.value=String(value);if(value<low) minRange.value=String(value);syncDistance('max'); }
+        renderExplore();
+      };
+      distanceSlider.addEventListener('pointerdown',event=>{
+        const low=Number(minRange.value),high=Number(maxRange.value),equal=Math.abs(low-high)<1e-9;
+        if(equal) { pointerHandle=nextEqualHandle==='min'?minRange:maxRange;nextEqualHandle=pointerHandle===minRange?'max':'min'; }
+        else if(event.target===minRange||event.target===maxRange) pointerHandle=event.target;
+        else pointerHandle=Math.abs(distanceAtPointer(event)-low)<=Math.abs(distanceAtPointer(event)-high)?minRange:maxRange;
+        distanceSlider.setPointerCapture(event.pointerId);event.preventDefault();setDistanceFromPointer(event);
+      });
+      distanceSlider.addEventListener('pointermove',event=>{if(pointerHandle&&distanceSlider.hasPointerCapture(event.pointerId))setDistanceFromPointer(event);});
+      const endDistanceDrag=event=>{if(distanceSlider.hasPointerCapture(event.pointerId))distanceSlider.releasePointerCapture(event.pointerId);pointerHandle=null;};
+      distanceSlider.addEventListener('pointerup',endDistanceDrag);distanceSlider.addEventListener('pointercancel',endDistanceDrag);
+      minRange.addEventListener('input',()=>{syncDistance('min');renderExplore();});
+      maxRange.addEventListener('input',()=>{syncDistance('max');renderExplore();});
+      const decimalPattern=/^(?:\d+(?:\.\d*)?|\.\d+)$/;
+      const bindDistanceInput=(input,range,otherRange,side)=>input.addEventListener('input',event=>{
+        const text=event.target.value.trim();
+        if(!decimalPattern.test(text)) return;
+        const value=Number(text);if(!Number.isFinite(value)||value<distanceMin||value>distanceMax) return;
+        range.value=String(value);
+        if(side==='min'&&value>Number(otherRange.value)) otherRange.value=String(value);
+        if(side==='max'&&value<Number(otherRange.value)) otherRange.value=String(value);
+        syncDistance(side==='min'?'input-min':'input-max');renderExplore();
+      });
+      bindDistanceInput(minDistanceInput,minRange,maxRange,'min');
+      bindDistanceInput(maxDistanceInput,maxRange,minRange,'max');
+      document.getElementById('explore-reset').addEventListener('click',()=>{
+        for(const key of ['campus','city','year','beds']) document.getElementById(ids[key]).value='all';
+        document.getElementById(ids.minPrice).value=String(minimumPrice);document.getElementById(ids.maxPrice).value=String(maximumPrice);
+        document.getElementById(ids.garage).value='any';minRange.value=String(distanceMin);maxRange.value=String(distanceMax);syncDistance();
+        document.getElementById('explore-action-status').textContent='Filters reset to all valid-price sales.';renderExplore();
+      });
+      document.getElementById('explore-copy-link').addEventListener('click',async()=>{
+        const status=document.getElementById('explore-action-status');
+        try { await navigator.clipboard.writeText(location.href);status.textContent='Shareable link copied.'; }
+        catch(_) { status.textContent='Copy is unavailable here. Copy the current URL from your address bar.'; }
+      });
+      renderExplore();
+    }
     function render(data) {
       document.getElementById('sales').textContent=integer.format(data.total);
       document.getElementById('cities').textContent=integer.format(data.cityCount);
@@ -711,6 +920,7 @@
       renderQ5(data.q5);
       renderQ6(data.q6,data.q6Eligible);
       setupInteractive(data);
+      setupExplore(data.records);
     }
     async function loadReport() {
       const status=document.getElementById('status');
