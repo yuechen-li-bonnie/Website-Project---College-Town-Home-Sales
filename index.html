@@ -502,6 +502,12 @@
       const answer=document.getElementById(answerId); answer.textContent=message; answer.classList.remove('no-data');
       document.getElementById(chartId).hidden=false;
     }
+    function compareNullableMedians(a,b) {
+      if(a.median===null&&b.median===null) return a.label.localeCompare(b.label,'en-US');
+      if(a.median===null) return 1;
+      if(b.median===null) return -1;
+      return a.median-b.median||a.label.localeCompare(b.label,'en-US');
+    }
     function isoDateParts(value) {
       const match=/^(\d{4})-(\d{2})-(\d{2})$/.exec(value||'');
       if(!match) return null;
@@ -529,7 +535,7 @@
       showInteractiveAnswer('q7-answer','q7-chart','Lowest median for '+bedroomPhrase(beds)+': '+answer+'.');
       const chart=document.getElementById('q7-chart'); chart.replaceChildren();
       const max=Math.max(...observed.map(city=>city.median));
-      for(const city of cities.sort((a,b)=>a.median===null?1:b.median===null?-1:a.median-b.median||a.label.localeCompare(b.label,'en-US'))) {
+      for(const city of cities.sort(compareNullableMedians)) {
         const hasData=city.median!==null;
         const row=metricRow(chart,city.label,hasData?dollars.format(city.median)+' · '+saleNoun(city.count):'No median · 0 sales',hasData?city.median/max:0,{highlight:hasData&&city.median===lowest,title:hasData?city.label+': '+bedroomPhrase(beds)+'; median '+dollars.format(city.median)+' from '+saleNoun(city.count)+' with valid prices':city.label+': no valid-price sales with exactly '+bedroomPhrase(beds)});
         if(!hasData) row.classList.add('no-data-row');
@@ -546,13 +552,27 @@
         const days=daysBetween(row.listDate,row.contractDate); if(days===null) continue;
         if(!groups.has(row.cityLabel)) groups.set(row.cityLabel,[]); groups.get(row.cityLabel).push(days);
       }
-      const cities=Array.from(groups,([label,values])=>({label,median:median(values),count:values.length}));
-      if(!cities.length) return showInteractiveEmpty('q8-answer','q8-chart','No valid-price sales in this inclusive price range have both dates.');
-      const shortest=Math.min(...cities.map(city=>city.median)),winners=cities.filter(city=>city.median===shortest);
+      const allCities=[...new Set(records.map(row=>row.cityLabel).filter(Boolean))];
+      const cities=allCities.map(label=>{const values=groups.get(label)||[];return {label,median:values.length?median(values):null,count:values.length};});
+      const observed=cities.filter(city=>city.median!==null);
+      if(!observed.length) {
+        showInteractiveAnswer('q8-answer','q8-chart','No valid-price sales in this inclusive price range have both dates.');
+        renderQ8Rows(cities,null,0);
+        return;
+      }
+      const shortest=Math.min(...observed.map(city=>city.median)),winners=observed.filter(city=>city.median===shortest);
       const answer=winners.map(city=>city.label+' ('+shortest+' days, '+saleNoun(city.count)+')').join('; ');
       showInteractiveAnswer('q8-answer','q8-chart','Shortest median days on market from '+inputDollars.format(min)+' to '+inputDollars.format(max)+': '+answer+'.');
-      const chart=document.getElementById('q8-chart'); chart.replaceChildren(); const maxDays=Math.max(...cities.map(city=>city.median));
-      for(const city of cities.sort((a,b)=>a.median-b.median||a.label.localeCompare(b.label,'en-US'))) {
+      renderQ8Rows(cities,shortest,Math.max(...observed.map(city=>city.median)));
+    }
+    function renderQ8Rows(cities,shortest,maxDays) {
+      const chart=document.getElementById('q8-chart'); chart.replaceChildren();
+      for(const city of cities.sort(compareNullableMedians)) {
+        if(city.median===null) {
+          const row=metricRow(chart,city.label,'No median · 0 sales',0,{title:city.label+': no valid-price sales in the selected range with both dates'});
+          row.classList.add('no-data-row');
+          continue;
+        }
         const display=city.median%1?city.median.toFixed(1):integer.format(city.median);
         metricRow(chart,city.label,display+' days · '+saleNoun(city.count),maxDays>0?city.median/maxDays:0,{highlight:city.median===shortest,title:city.label+': median '+display+' days from '+saleNoun(city.count)+' with valid prices in the selected range and both dates'});
       }
@@ -636,11 +656,13 @@
       if(!campus||budgetText===''||bedsText==='') return noQ10('Choose a campus area and enter both a maximum budget and minimum bedroom count.');
       const budget=Number(budgetText),minBeds=Number(bedsText);
       if(!Number.isFinite(budget)||!Number.isFinite(minBeds)||!Number.isInteger(minBeds)||minBeds<0) return noQ10('Enter a valid budget and a whole-number bedroom minimum of zero or more.');
-      const matches=records.filter(row=>row.university===campus&&row.validPrice&&row.price!==null&&row.price<=budget&&row.beds!==null&&row.beds>=minBeds&&row.miles!==null);
-      if(!matches.length) return noQ10('No valid-price sales meet this campus, inclusive budget, and minimum-bedroom selection.');
-      const distances=matches.map(row=>row.miles),medianMiles=median(distances);
+      const qualifying=records.filter(row=>row.university===campus&&row.validPrice&&row.price!==null&&row.price<=budget&&row.beds!==null&&row.beds>=minBeds);
+      if(!qualifying.length) return noQ10('No valid-price sales meet this campus, inclusive budget, and minimum-bedroom selection.');
+      const distances=qualifying.filter(row=>row.miles!==null).map(row=>row.miles),missingDistances=qualifying.length-distances.length;
+      if(!distances.length) return noQ10(integer.format(qualifying.length)+' sales meet the selected conditions, but all have missing miles_to_campus values; no distance median can be calculated.');
+      const medianMiles=median(distances);
       const answer=document.getElementById('q10-answer'); answer.classList.remove('no-data');
-      answer.textContent=campus+' with a maximum budget of '+inputDollars.format(budget)+' and at least '+bedroomPhrase(minBeds)+': median distance '+medianMiles.toFixed(2)+' miles across '+saleNoun(matches.length)+'.';
+      answer.textContent=campus+' with a maximum budget of '+inputDollars.format(budget)+' and at least '+bedroomPhrase(minBeds)+': median distance '+medianMiles.toFixed(2)+' miles from '+integer.format(distances.length)+' distance '+(distances.length===1?'value':'values')+'. '+saleNoun(qualifying.length)+' qualify; '+integer.format(missingDistances)+' '+(missingDistances===1?'sale has':'sales have')+' missing miles_to_campus.';
       const svg=document.getElementById('q10-chart'); svg.removeAttribute('hidden'); renderQ10Svg(svg,distances,medianMiles,campus);
     }
     function noQ10(message) {
