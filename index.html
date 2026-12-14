@@ -176,8 +176,9 @@
         <div class="section-head"><div><span class="qtag">Q5</span><h2 id="q5-heading">Which campus areas take longest to go under contract?</h2></div></div>
         <div class="panel">
           <p class="answer" id="q5-answer"></p>
-          <p class="subtitle">Median days on market = contract_date − list_date · rows missing either date are excluded</p>
+          <p class="subtitle">Median days on market = contract_date − list_date · valid-price sales ($10,000–$5,000,000, inclusive) with both dates only</p>
           <ul class="metric-chart" id="q5-chart" aria-label="Q5 median days on market by campus area"></ul>
+          <p class="table-note" id="q5-note"></p>
         </div>
       </section>
       <section class="section" aria-labelledby="q6-heading">
@@ -262,7 +263,7 @@
           if (year===2024) campus.price2024.push(price);
           if (year===2025) campus.price2025.push(price);
         }
-        if (row[listDateAt] && row[contractDateAt]) {
+        if (validPrice && row[listDateAt] && row[contractDateAt]) {
           const listed=Date.parse(row[listDateAt]+'T00:00:00Z'), contracted=Date.parse(row[contractDateAt]+'T00:00:00Z');
           if (Number.isFinite(listed)&&Number.isFinite(contracted)) campus.days.push((contracted-listed)/86400000);
         }
@@ -398,8 +399,9 @@
       const chart=document.getElementById('q5-chart');
       for(const area of [...campuses].sort((a,b)=>b.days-a.days||a.label.localeCompare(b.label,'en-US'))) {
         const display=area.days%1?area.days.toFixed(1):integer.format(area.days);
-        metricRow(chart,area.label,display+' days',area.days/slowest,{highlight:area.days===slowest||area.days===fastest,title:area.label+': median '+display+' days from '+integer.format(area.count)+' sales with both dates'});
+        metricRow(chart,area.label,display+' days',area.days/slowest,{highlight:area.days===slowest||area.days===fastest,title:area.label+': median '+display+' days from '+integer.format(area.count)+' valid-price sales with both dates'});
       }
+      document.getElementById('q5-note').textContent=integer.format(campuses.reduce((sum,area)=>sum+area.count,0))+' valid-price sales have both dates across '+integer.format(campuses.length)+' campus areas.';
     }
     function renderQ6(campuses,totalRows) {
       const highest=Math.max(...campuses.map(area=>area.burden)), lowest=Math.min(...campuses.map(area=>area.burden));
