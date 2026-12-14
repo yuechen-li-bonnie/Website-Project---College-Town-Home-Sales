@@ -838,6 +838,7 @@
         row.append(name,el('td',formatCurrency(city.allMean)),el('td',String(city.allRank)),el('td',formatCurrency(city.validMean)),el('td',String(city.validRank)),changeCell);
         body.append(row);
       }
+      addMobileTableLabels();
     }
     function metricRow(list,label,valueText,ratio,{highlight=false,diverging=false,title=label}={}) {
       const row=document.createElement('li');
@@ -1145,7 +1146,7 @@
         select.value=defaults[key];
       }
       const minRange=document.getElementById('explore-distance-min-range'),maxRange=document.getElementById('explore-distance-max-range');
-      for(const range of [minRange,maxRange]) { range.min=String(distanceMin); range.max=String(distanceMax); range.step='0.1'; }
+      for(const range of [minRange,maxRange]) { range.min=String(distanceMin); range.max=String(distanceMax); range.step='any'; }
       minRange.value=defaults.minMiles;maxRange.value=defaults.maxMiles;
       for(const key of ['minPrice','maxPrice']) document.getElementById(ids[key]).value=defaults[key];
       for(const key of ['minMiles','maxMiles']) document.getElementById(ids[key]).value=defaults[key];
@@ -1209,6 +1210,7 @@
           values.forEach((value,index)=>{const cell=document.createElement('td');cell.textContent=value;cell.dataset.label=['City','Sales','Median price','Mean price','Median days on market','Median miles'][index];row.append(cell);});
           tableBody.append(row);
         }
+        addMobileTableLabels();
         tableEmpty.hidden=sorted.length>0;
       };
       const popupContent=(location,cityStats,selectedCampus)=>{
