@@ -108,6 +108,21 @@
     .metric-legend .negative-key { background:var(--negative); }
     .rank-change { color:var(--accent); font-weight:750; }
     .table-note { margin-top:.8rem; color:var(--muted); font-size:.82rem; }
+    .prose-panel { padding:clamp(1rem,3vw,2rem); }
+    .approved-prose { max-width:76ch; line-height:1.72; }
+    .approved-prose h3 { margin:0 0 .8rem; font-family:Georgia,serif; font-size:clamp(1.25rem,2.4vw,1.55rem); font-weight:500; line-height:1.2; }
+    .approved-prose h4 { margin:1.5rem 0 .45rem; font-size:1rem; font-weight:750; }
+    .approved-prose p+p { margin-top:1rem; }
+    .approved-prose ul { margin:.5rem 0 0; padding-left:1.35rem; }
+    .approved-prose li+li { margin-top:.45rem; }
+    .approved-prose a { color:var(--link); text-underline-offset:.18em; }
+    .p1-table-wrap { margin-top:1.25rem; overflow:visible; }
+    .p1-table { width:100%; table-layout:fixed; }
+    .p1-table th,.p1-table td { white-space:normal; overflow-wrap:anywhere; }
+    .p1-table th:first-child,.p1-table td:first-child { width:48%; }
+    .p1-table th:nth-child(2),.p1-table td:nth-child(2),.p1-table th:nth-child(3),.p1-table td:nth-child(3) { width:26%; }
+    .p1-table thead th { text-align:left; }
+    .p1-table tbody th { text-align:left; }
     .interactive-controls { display:grid; grid-template-columns:repeat(auto-fit,minmax(12rem,1fr)); gap:.8rem; margin:1rem 0 1.2rem; }
     .control { display:grid; align-content:start; gap:.35rem; color:var(--muted); font-size:.84rem; font-weight:650; }
     .control input,.control select { width:100%; min-height:2.65rem; padding:.5rem .65rem; border:1px solid var(--line); border-radius:.45rem; background:var(--surface); color:var(--ink); font:inherit; font-size:.95rem; font-weight:500; }
@@ -196,6 +211,7 @@
     @media(max-width:38rem) { .explore-metrics,.distance-inputs { grid-template-columns:1fr; } .explore-chart .metric-chart li { grid-template-columns:minmax(6.5rem,1fr) auto; } .explore-chart .metric-chart .metric-track { grid-column:1/-1; grid-row:2; } .explore-chart .metric-chart .metric-value { grid-column:2; grid-row:1; } }
     @media(max-width:52rem) { .comparison-cards { grid-template-columns:1fr; } }
     @media(max-width:38rem) { #explore-map { height:21rem; } #explore-results-table { font-size:.68rem; } #explore-results-table th,#explore-results-table td { padding:.45rem .18rem; } #explore-results-table .sort-button { gap:.1rem; font-size:.68rem; } }
+    @media(max-width:38rem) { .p1-table { font-size:.78rem; } .p1-table th,.p1-table td { padding:.55rem .25rem; } }
   </style>
 </head>
 <body>
@@ -395,6 +411,61 @@
             <article class="comparison-card" aria-label="First market comparison"><h3 id="compare-title-a"></h3><dl><div><dt>Median sale price</dt><dd id="compare-price-a"></dd></div><div><dt>Valid-price sales</dt><dd id="compare-count-a"></dd></div><div><dt>Median days on market</dt><dd id="compare-days-a"></dd></div><div><dt>Median distance from campus</dt><dd id="compare-miles-a"></dd></div></dl></article>
             <article class="comparison-card" aria-label="Second market comparison"><h3 id="compare-title-b"></h3><dl><div><dt>Median sale price</dt><dd id="compare-price-b"></dd></div><div><dt>Valid-price sales</dt><dd id="compare-count-b"></dd></div><div><dt>Median days on market</dt><dd id="compare-days-b"></dd></div><div><dt>Median distance from campus</dt><dd id="compare-miles-b"></dd></div></dl></article>
           </div>
+        </div>
+      </section>
+      <section class="section" aria-labelledby="insights-heading" id="insights">
+        <div class="section-head"><div><span class="qtag">Insights</span><h2 id="insights-heading">Insights</h2></div></div>
+        <div class="panel prose-panel">
+          <article class="approved-prose" aria-labelledby="p1-heading">
+            <h3 id="p1-heading">P1. Data Quality: The Impact of Extreme Sale Prices</h3>
+            <p>One data quality issue that stood out to me was the presence of unusually high and low sale prices. For example, the highest recorded sale price in Athens, GA, was $81,510,000, which seemed unusually high for a residential property in a college town.</p>
+            <p>Following the project’s price rule, I used sales between $10,000 and $5,000,000, inclusive, for most of my analysis. This reduced the dataset from 35,442 to 35,371 records, excluding only 71 sales. Although these records represented approximately 0.2% of the dataset, their impact on some results was noticeable.</p>
+            <p>In Athens, the mean sale price decreased from approximately $491,377 to $455,639 after applying the price rule, while the median remained unchanged at $370,000. Athens also dropped from ninth to eleventh in the ranking of cities by mean sale price.</p>
+            <p>What surprised me was how a relatively small number of records could change the ranking of an entire housing market. This comparison helped me understand why the median is often more useful when describing a typical home sale. However, I would not assume that every excluded transaction was incorrect, since some may represent genuine luxury properties. I learned that data cleaning involves making decisions about which records are appropriate for a particular analysis and being transparent about how those decisions affect the results.</p>
+            <div class="p1-table-wrap">
+              <table class="p1-table" id="p1-athens-table" aria-label="Athens, Georgia before-and-after price filtering comparison">
+                <caption class="table-note">Athens, GA: all recorded prices compared with the valid-price range ($10,000–$5,000,000, inclusive)</caption>
+                <thead><tr><th scope="col">Metric</th><th scope="col">Before filtering</th><th scope="col">After filtering</th></tr></thead>
+                <tbody id="p1-athens-rows"></tbody>
+              </table>
+            </div>
+          </article>
+          <article class="approved-prose" aria-labelledby="p2-heading" style="margin-top:2rem">
+            <h3 id="p2-heading">P2. Working with a Coding Agent</h3>
+            <p>In previous assignments, I used SQL and Jupyter notebooks to filter data, calculate statistics, and examine results step by step. Working with a coding agent was quite different. Instead of writing every query or function myself, I spent more time defining requirements, reviewing the generated code, testing results, and deciding how users should interact with the website.</p>
+            <p>One major advantage was the speed of development. Features such as an interactive map, synchronized distance sliders, and shareable filters would have taken me much longer to build independently. With Codex, I could focus more on what information visitors needed and how to present it.</p>
+            <p>However, I also learned that a working website does not necessarily mean the analysis is correct. For Q5, I discovered during code review that the agent had forgotten to apply the valid-price rule when calculating days on market. After correcting the condition, the number of eligible records decreased from 28,042 to 28,028, but the median results remained unchanged. If I had only checked the final answers, I might never have noticed the mistake.</p>
+            <p>For exploratory analysis, I still appreciate notebooks because they make it easier to inspect intermediate results. For building an interactive website, however, I prefer working with a coding agent. Ideally, I would combine both approaches: use notebooks or SQL to independently verify important calculations and use a coding agent to turn the analysis into an accessible product. This project taught me that using AI changes how I contribute to the development process, but it does not remove my responsibility for the final results.</p>
+          </article>
+        </div>
+      </section>
+      <section class="section" aria-labelledby="methods-heading" id="data-methods">
+        <div class="section-head"><div><span class="qtag">Methods</span><h2 id="methods-heading">Data and Methods</h2></div></div>
+        <div class="panel prose-panel approved-prose">
+          <h3>Data Source</h3>
+          <p>This report uses the College-Town Home Sales dataset (Version 1.0, 2026), provided by the University of Illinois-Deloitte Foundation Center for Business Emerging Technologies. The dataset contains 35,442 recorded home sales across 18 cities and 11 campus areas.</p>
+          <p>Source files: <a href="data/college_town_home_sales.csv">Download the original CSV</a> · <a href="docs/data_description_sheet.md">Read the data description sheet</a>.</p>
+
+          <h3>Price Scope</h3>
+          <p>Most analyses include sale prices between $10,000 and $5,000,000, inclusive, resulting in 35,371 eligible records. Q2 uses all recorded prices, Q3 compares results before and after applying the price rule, and Q9 uses all records with a sale date.</p>
+
+          <h3>Geographic Grouping</h3>
+          <p>Cities are identified by city and state, while campus areas are defined by the university field. Map markers are positioned using the median latitude and longitude of recorded sales in each city.</p>
+
+          <h3>Calculation Methods</h3>
+          <ul>
+            <li>Median values are used unless a question specifically requires the mean.</li>
+            <li>Days on market is calculated as contract_date minus list_date, measured in days.</li>
+            <li>Sale years and months are derived from sale_date.</li>
+            <li>Property tax burden is calculated by dividing total annual property tax by total sale price, using the same eligible records for both totals. Annual property taxes must be greater than zero and less than 10% of the sale price.</li>
+            <li>All tied results are reported.</li>
+          </ul>
+
+          <h3>Missing Values and Data Quality</h3>
+          <p>Missing values are not treated as zero. Records without the required dates or distance measurements are excluded from the corresponding calculations. Missing garage information is classified as Unknown rather than No. Sales sharing the same street address are retained because listing_id identifies individual records.</p>
+
+          <h3>Interactive Analysis</h3>
+          <p>Q1–Q6 use the full dataset under their respective analysis rules. Q7–Q10 respond to their own interactive controls. The Explore section applies multiple filters together, while Compare Two Markets uses independent location selections. All analytical results are calculated directly from the original CSV.</p>
         </div>
       </section>
     </div>
@@ -1116,6 +1187,27 @@
       });
       renderExplore();
     }
+    function ordinal(value) {
+      const lastTwo=value%100,suffix=lastTwo>=11&&lastTwo<=13?'th':value%10===1?'st':value%10===2?'nd':value%10===3?'rd':'th';
+      return value+suffix;
+    }
+    function renderInsights(data) {
+      const athens=data.records.filter(row=>row.cityLabel==='Athens, GA'&&row.price!==null);
+      const allPrices=athens.map(row=>row.price),validPrices=athens.filter(row=>row.validPrice).map(row=>row.price);
+      const allMean=allPrices.reduce((sum,value)=>sum+value,0)/allPrices.length;
+      const validMean=validPrices.reduce((sum,value)=>sum+value,0)/validPrices.length;
+      const rank=data.q3.find(city=>city.label==='Athens, GA');
+      const metrics=[
+        ['Mean sale price',dollars.format(allMean),dollars.format(validMean)],
+        ['Median sale price',dollars.format(median(allPrices)),dollars.format(median(validPrices))],
+        ['Rank by mean sale price',ordinal(rank.allRank),ordinal(rank.validRank)]
+      ];
+      const body=document.getElementById('p1-athens-rows');body.replaceChildren();
+      for(const [label,before,after] of metrics) {
+        const row=document.createElement('tr'),heading=el('th',label);heading.scope='row';
+        row.append(heading,el('td',before),el('td',after));body.append(row);
+      }
+    }
     function render(data) {
       document.getElementById('sales').textContent=integer.format(data.total);
       document.getElementById('cities').textContent=integer.format(data.cityCount);
@@ -1137,6 +1229,7 @@
       renderQ4(data.q4);
       renderQ5(data.q5);
       renderQ6(data.q6,data.q6Eligible);
+      renderInsights(data);
       setupInteractive(data);
       setupExplore(data.records);
     }
