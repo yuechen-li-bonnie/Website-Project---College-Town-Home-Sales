@@ -7,6 +7,8 @@
   <title>College-Town Home Sales | Price Report</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+  <link rel="preload" href="vendor/fonts/inter/Inter.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="vendor/fonts/source-serif-4/SourceSerif4.woff2" as="font" type="font/woff2" crossorigin>
   <script>
     try {
       const savedTheme = localStorage.getItem('college-sales-theme');
@@ -14,12 +16,21 @@
     } catch (_) { /* Theme still works for this visit when storage is unavailable. */ }
   </script>
   <style>
+    @font-face {
+      font-family:Inter; src:url("vendor/fonts/inter/Inter.woff2") format("woff2");
+      font-style:normal; font-weight:100 900; font-display:swap;
+    }
+    @font-face {
+      font-family:"Source Serif 4"; src:url("vendor/fonts/source-serif-4/SourceSerif4.woff2") format("woff2");
+      font-style:normal; font-weight:200 900; font-display:swap;
+    }
     :root {
       color-scheme:light; --ink:#1c2e37; --muted:#53666d; --paper:#f4f3ee; --line:#dfe4df;
       --hero:#163541; --hero-glow:#315957; --accent:#a44125; --gold:#dbad56;
       --surface:#fff; --surface-soft:#faf8f1; --winner:#fff8e9; --track:#edf0ea;
       --bar:#6f9290; --positive:#287b68; --negative:#a44125; --answer:#354b53; --note:#455b61; --link:#245e63; --shadow:#1829370a;
-      font-family:system-ui,sans-serif; color:var(--ink); background:var(--paper);
+      --panel-padding:clamp(1rem,2.5vw,1.6rem); --panel-radius:.85rem; --nav-height:3.4rem;
+      font-family:Inter,Arial,sans-serif; color:var(--ink); background:var(--paper);
     }
     :root[data-theme="dark"] {
       color-scheme:dark; --ink:#edf4f2; --muted:#b4c5c5; --paper:#111d22; --line:#35494f;
@@ -28,7 +39,8 @@
       --bar:#8db8b4; --positive:#66c5a6; --negative:#ff9a79; --answer:#d1dfdc; --note:#d1dfdc; --link:#9fd2cc; --shadow:#0005;
     }
     * { box-sizing:border-box; }
-    body { margin:0; line-height:1.55; }
+    html { scroll-behavior:smooth; scroll-padding-top:calc(var(--nav-height) + .6rem); }
+    body { margin:0; line-height:1.58; font-family:Inter,Arial,sans-serif; }
     .wrap { width:min(100% - 2rem, 72rem); margin-inline:auto; }
     .hero { color:#fffaf1; background:radial-gradient(ellipse at 85% 0,var(--hero-glow),transparent 58%),var(--hero); padding:1rem 0 4rem; }
     .hero-top { display:flex; justify-content:flex-end; margin-bottom:clamp(1.5rem,4vw,3rem); }
@@ -36,18 +48,18 @@
     .theme-toggle:hover { background:#ffffff24; }
     .theme-toggle:focus-visible { outline:3px solid var(--gold); outline-offset:3px; }
     .eyebrow { color:#e6c783; font-size:.75rem; font-weight:750; letter-spacing:.14em; text-transform:uppercase; }
-    h1,h2,p { margin:0; } h1,h2 { font-family:Georgia,serif; font-weight:500; line-height:1.1; }
+    h1,h2,h3,p { margin:0; } h1,h2,h3 { font-family:"Source Serif 4",Georgia,serif; font-weight:500; line-height:1.12; }
     h1 { max-width:17ch; margin-top:.65rem; font-size:clamp(2.6rem,6.5vw,5rem); letter-spacing:-.045em; }
-    h2 { font-size:clamp(1.7rem,3vw,2.2rem); letter-spacing:-.025em; }
+    h2 { font-size:clamp(1.65rem,3vw,2.2rem); letter-spacing:-.025em; }
     .intro { max-width:61ch; margin-top:1.2rem; color:#deebe7; }
     main { padding-bottom:1rem; }
     .overview { display:grid; grid-template-columns:repeat(3,1fr); gap:.8rem; margin:-1.6rem 0 2.4rem; }
-    .overview div,.panel { background:var(--surface); border:1px solid var(--line); border-radius:.85rem; box-shadow:0 5px 18px var(--shadow); }
-    .overview div { padding:1rem 1.2rem; } .overview dt { color:var(--muted); font-size:.84rem; } .overview dd { margin:.1rem 0 0; font-size:clamp(1.35rem,3vw,2rem); font-weight:700; letter-spacing:-.04em; }
-    .section { margin:2.2rem 0; scroll-margin-top:1rem; }
-    .section-head { display:flex; align-items:flex-end; justify-content:space-between; gap:1rem; margin-bottom:1rem; }
+    .overview div,.panel { background:var(--surface); border:1px solid var(--line); border-radius:var(--panel-radius); box-shadow:0 5px 18px var(--shadow); }
+    .overview div { padding:1rem 1.2rem; } .overview dt { color:var(--muted); font-size:.84rem; } .overview dd { margin:.1rem 0 0; font-size:clamp(1.35rem,3vw,2rem); font-weight:700; letter-spacing:-.04em; font-variant-numeric:tabular-nums; }
+    .section { margin:2.5rem 0; scroll-margin-top:calc(var(--nav-height) + 1rem); }
+    .section-head { display:flex; align-items:flex-end; justify-content:space-between; gap:1rem; margin-bottom:.85rem; }
     .qtag { display:block; margin-bottom:.35rem; color:var(--accent); font-size:.76rem; font-weight:800; letter-spacing:.14em; }
-    .panel { padding:clamp(1rem,2.5vw,1.6rem); }
+    .panel { padding:var(--panel-padding); }
     .answer { margin:.75rem 0 1.2rem; color:var(--answer); max-width:80ch; }
     .answer strong { color:var(--ink); }
     .subtitle { color:var(--muted); font-size:.85rem; }
@@ -81,7 +93,7 @@
     .note { margin-top:1rem; padding:.85rem 1rem; border-left:3px solid var(--gold); background:var(--surface-soft); color:var(--note); font-size:.9rem; }
     .q3-chart-wrap { overflow-x:auto; margin-top:1rem; }
     .slope-chart { display:block; width:100%; min-width:760px; height:auto; overflow:visible; }
-    .slope-chart text { fill:var(--ink); font-family:system-ui,sans-serif; font-size:14px; }
+    .slope-chart text { fill:var(--ink); font-family:Inter,Arial,sans-serif; font-size:14px; }
     .slope-chart .axis-label { fill:var(--muted); font-size:13px; font-weight:700; }
     .slope-chart .rank-line { stroke:var(--bar); stroke-width:2; opacity:.72; }
     .slope-chart .rank-line.changed { stroke:var(--accent); stroke-width:3; opacity:1; }
@@ -108,14 +120,16 @@
     .metric-legend .negative-key { background:var(--negative); }
     .rank-change { color:var(--accent); font-weight:750; }
     .table-note { margin-top:.8rem; color:var(--muted); font-size:.82rem; }
-    .prose-panel { padding:clamp(1rem,3vw,2rem); }
+    .prose-panel { padding:var(--panel-padding); }
     .approved-prose { max-width:76ch; line-height:1.72; }
-    .approved-prose h3 { margin:0 0 .8rem; font-family:Georgia,serif; font-size:clamp(1.25rem,2.4vw,1.55rem); font-weight:500; line-height:1.2; }
-    .approved-prose h4 { margin:1.5rem 0 .45rem; font-size:1rem; font-weight:750; }
-    .approved-prose p+p { margin-top:1rem; }
-    .approved-prose ul { margin:.5rem 0 0; padding-left:1.35rem; }
+    .approved-prose h3 { margin:0 0 .7rem; font-size:clamp(1.25rem,2.4vw,1.55rem); }
+    .approved-prose h3:not(:first-child) { margin-top:1.9rem; }
+    .approved-prose h3+p { margin-top:.25rem; }
+    .approved-prose p+p { margin-top:.9rem; }
+    .approved-prose ul { margin:.65rem 0 0; padding-left:1.35rem; }
     .approved-prose li+li { margin-top:.45rem; }
     .approved-prose a { color:var(--link); text-underline-offset:.18em; }
+    .insight-article+.insight-article { margin-top:clamp(2rem,5vw,3rem); padding-top:clamp(1.5rem,4vw,2.35rem); border-top:1px solid var(--line); }
     .p1-table-wrap { margin-top:1.25rem; overflow:visible; }
     .p1-table { width:100%; table-layout:fixed; }
     .p1-table th,.p1-table td { white-space:normal; overflow-wrap:anywhere; }
@@ -134,7 +148,7 @@
     .action-button { min-height:2.55rem; padding:.45rem .8rem; border:1px solid var(--line); border-radius:.45rem; background:var(--surface-soft); color:var(--ink); font:inherit; font-size:.88rem; font-weight:650; cursor:pointer; }
     .action-button:hover { border-color:var(--accent); }
     .action-button:focus-visible { outline:3px solid var(--gold); outline-offset:2px; }
-    .explore-controls { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr)); gap:.8rem; margin:1rem 0 1.2rem; }
+    .explore-controls { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:1rem; margin:1.1rem 0 1.35rem; }
     .distance-control { grid-column:1/-1; }
     .distance-inputs { display:grid; grid-template-columns:1fr 1fr; gap:.8rem; }
     .distance-slider { height:2.1rem; margin:.35rem .45rem .1rem; position:relative; }
@@ -195,7 +209,7 @@
     .chart-empty { margin:1rem 0 0; padding:.8rem 1rem; border-left:3px solid var(--gold); background:var(--surface-soft); color:var(--note); }
     .svg-scroll { overflow-x:auto; margin-top:1rem; }
     .monthly-chart,.histogram-chart { display:block; width:100%; min-width:640px; height:auto; }
-    .monthly-chart text,.histogram-chart text { fill:var(--ink); font-family:system-ui,sans-serif; font-size:13px; }
+    .monthly-chart text,.histogram-chart text { fill:var(--ink); font-family:Inter,Arial,sans-serif; font-size:13px; }
     .monthly-chart .axis-text,.histogram-chart .axis-text { fill:var(--muted); font-size:12px; }
     .monthly-chart .gridline,.histogram-chart .gridline { stroke:var(--line); stroke-width:1; }
     .monthly-chart .series-line { fill:none; stroke:var(--accent); stroke-width:3; stroke-linejoin:round; stroke-linecap:round; }
@@ -206,7 +220,20 @@
     #status { margin:1.5rem 0; color:var(--muted); } [hidden] { display:none!important; }
     footer { margin:2.5rem auto 2rem; padding-top:1rem; border-top:1px solid var(--line); color:var(--muted); font-size:.82rem; }
     footer p+p { margin-top:.35rem; } footer a { color:var(--link); text-underline-offset:.2em; }
+    .site-nav { position:sticky; top:0; z-index:1000; min-height:var(--nav-height); border-bottom:1px solid var(--line); background:var(--surface); box-shadow:0 3px 12px var(--shadow); }
+    .site-nav-inner { position:relative; display:flex; align-items:center; min-height:var(--nav-height); }
+    .site-nav-links { display:flex; align-items:center; gap:.3rem; width:100%; overflow-x:auto; padding:.35rem 0; scrollbar-width:thin; }
+    .site-nav a { flex:0 0 auto; padding:.48rem .7rem; border-radius:99px; color:var(--muted); font-size:.83rem; font-weight:650; text-decoration:none; white-space:nowrap; }
+    .site-nav a:hover { background:var(--surface-soft); color:var(--ink); }
+    .site-nav a:focus-visible,.back-to-top:focus-visible { outline:3px solid var(--gold); outline-offset:2px; }
+    .back-to-top { position:fixed; right:clamp(1rem,3vw,2rem); bottom:calc(1rem + env(safe-area-inset-bottom)); z-index:900; display:inline-flex; align-items:center; gap:.35rem; padding:.55rem .8rem; border:1px solid var(--line); border-radius:99px; background:var(--surface); box-shadow:0 4px 18px var(--shadow); color:var(--ink); font-size:.83rem; font-weight:700; text-decoration:none; }
+    .back-to-top:hover { border-color:var(--accent); }
+    #overview { scroll-margin-top:calc(var(--nav-height) + .75rem); }
+    @media(max-width:64rem) { .explore-controls { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+    @media(max-width:64rem) { .site-nav-inner::after { position:absolute; top:0; right:0; bottom:0; width:1.1rem; background:linear-gradient(90deg,transparent,var(--surface)); content:""; pointer-events:none; } }
     @media(max-width:38rem) { .overview { grid-template-columns:1fr 1fr; } .overview div:last-child { grid-column:1/-1; } .chart li { grid-template-columns:minmax(7rem,8rem) minmax(2.5rem,1fr) 6.3rem; gap:.45rem; font-size:.8rem; } }
+    @media(max-width:38rem) { .explore-controls { grid-template-columns:1fr; gap:.85rem; } .site-nav a { padding:.45rem .58rem; font-size:.78rem; } .section { margin:2rem 0; } .back-to-top { width:2.7rem; height:2.7rem; justify-content:center; padding:0; border-radius:50%; font-size:0; } .back-to-top span { font-size:1.2rem; } }
+    @media(prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } }
     @media(max-width:38rem) { .interactive-controls { grid-template-columns:1fr; } .monthly-chart,.histogram-chart { min-width:620px; } }
     @media(max-width:38rem) { .explore-metrics,.distance-inputs { grid-template-columns:1fr; } .explore-chart .metric-chart li { grid-template-columns:minmax(6.5rem,1fr) auto; } .explore-chart .metric-chart .metric-track { grid-column:1/-1; grid-row:2; } .explore-chart .metric-chart .metric-value { grid-column:2; grid-row:1; } }
     @media(max-width:52rem) { .comparison-cards { grid-template-columns:1fr; } }
@@ -214,7 +241,20 @@
     @media(max-width:38rem) { .p1-table { font-size:.78rem; } .p1-table th,.p1-table td { padding:.55rem .25rem; } }
   </style>
 </head>
-<body>
+<body id="top">
+  <nav class="site-nav" aria-label="Report navigation">
+    <div class="wrap site-nav-inner">
+      <div class="site-nav-links">
+        <a href="#overview">Overview</a>
+        <a href="#q1">Q1–Q6</a>
+        <a href="#q7">Q7–Q10</a>
+        <a href="#explore">Explore</a>
+        <a href="#compare-markets">Compare</a>
+        <a href="#insights">Insights</a>
+        <a href="#data-methods">Data and Methods</a>
+      </div>
+    </div>
+  </nav>
   <header class="hero"><div class="wrap">
     <div class="hero-top"><button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to dark mode"><span id="theme-icon" aria-hidden="true">☾</span><span id="theme-label">Dark mode</span></button></div>
     <p class="eyebrow">College-town housing · Data report</p>
@@ -222,7 +262,7 @@
     <p class="intro">A city-by-city look at completed home sales across 18 towns near U.S. university campuses. Each row represents one recorded sale in data collected March 2026.</p>
   </div></header>
   <main class="wrap">
-    <dl class="overview" aria-label="Dataset overview">
+    <dl class="overview" aria-label="Dataset overview" id="overview">
       <div><dt>Recorded home sales</dt><dd id="sales">—</dd></div>
       <div><dt>Cities and towns</dt><dd id="cities">—</dd></div>
       <div><dt>Sales within Q1 price range</dt><dd id="eligible">—</dd></div>
@@ -230,7 +270,7 @@
     <p id="status" role="status">Loading home sales…</p>
     <noscript><p>Enable JavaScript to calculate this report from the sales CSV.</p></noscript>
     <div id="results" hidden>
-      <section class="section" aria-labelledby="q1-heading">
+      <section class="section" aria-labelledby="q1-heading" id="q1">
         <div class="section-head"><div><span class="qtag">Q1</span><h2 id="q1-heading">Which city has the highest median sale price?</h2></div></div>
         <div class="panel">
           <p class="answer" id="q1-answer"></p>
@@ -292,7 +332,7 @@
           <p class="table-note" id="q6-note"></p>
         </div>
       </section>
-      <section class="section" aria-labelledby="q7-heading">
+      <section class="section" aria-labelledby="q7-heading" id="q7">
         <div class="section-head"><div><span class="qtag">Q7</span><h2 id="q7-heading">Which city has the lowest median price for this bedroom count?</h2></div></div>
         <div class="panel">
           <div class="interactive-controls"><label class="control" for="q7-beds">Bedrooms (exact count)<select id="q7-beds"></select></label></div>
@@ -416,7 +456,7 @@
       <section class="section" aria-labelledby="insights-heading" id="insights">
         <div class="section-head"><div><span class="qtag">Insights</span><h2 id="insights-heading">Insights</h2></div></div>
         <div class="panel prose-panel">
-          <article class="approved-prose" aria-labelledby="p1-heading">
+          <article class="approved-prose insight-article" aria-labelledby="p1-heading">
             <h3 id="p1-heading">P1. Data Quality: The Impact of Extreme Sale Prices</h3>
             <p>One data quality issue that stood out to me was the presence of unusually high and low sale prices. For example, the highest recorded sale price in Athens, GA, was $81,510,000, which seemed unusually high for a residential property in a college town.</p>
             <p>Following the project’s price rule, I used sales between $10,000 and $5,000,000, inclusive, for most of my analysis. This reduced the dataset from 35,442 to 35,371 records, excluding only 71 sales. Although these records represented approximately 0.2% of the dataset, their impact on some results was noticeable.</p>
@@ -430,7 +470,7 @@
               </table>
             </div>
           </article>
-          <article class="approved-prose" aria-labelledby="p2-heading" style="margin-top:2rem">
+          <article class="approved-prose insight-article" aria-labelledby="p2-heading">
             <h3 id="p2-heading">P2. Working with a Coding Agent</h3>
             <p>In previous assignments, I used SQL and Jupyter notebooks to filter data, calculate statistics, and examine results step by step. Working with a coding agent was quite different. Instead of writing every query or function myself, I spent more time defining requirements, reviewing the generated code, testing results, and deciding how users should interact with the website.</p>
             <p>One major advantage was the speed of development. Features such as an interactive map, synchronized distance sliders, and shareable filters would have taken me much longer to build independently. With Codex, I could focus more on what information visitors needed and how to present it.</p>
@@ -441,31 +481,34 @@
       </section>
       <section class="section" aria-labelledby="methods-heading" id="data-methods">
         <div class="section-head"><div><span class="qtag">Methods</span><h2 id="methods-heading">Data and Methods</h2></div></div>
-        <div class="panel prose-panel approved-prose">
-          <h3>Data Source</h3>
-          <p>This report uses the College-Town Home Sales dataset (Version 1.0, 2026), provided by the University of Illinois-Deloitte Foundation Center for Business Emerging Technologies. The dataset contains 35,442 recorded home sales across 18 cities and 11 campus areas.</p>
-          <p>Source files: <a href="data/college_town_home_sales.csv">Download the original CSV</a> · <a href="docs/data_description_sheet.md">Read the data description sheet</a>.</p>
+        <div class="panel prose-panel">
+          <div class="approved-prose methods-copy">
+            <h3>Data Source</h3>
+            <p>This report uses the College-Town Home Sales dataset (Version 1.0, 2026), provided by the University of Illinois-Deloitte Foundation Center for Business Emerging Technologies. The dataset contains 35,442 recorded home sales across 18 cities and 11 campus areas.</p>
+            <p>Source files: <a href="data/college_town_home_sales.csv">Download the original CSV</a> · <a href="docs/data_description_sheet.md">Read the data description sheet</a>.</p>
 
-          <h3>Price Scope</h3>
-          <p>Most analyses include sale prices between $10,000 and $5,000,000, inclusive, resulting in 35,371 eligible records. Q2 uses all recorded prices, Q3 compares results before and after applying the price rule, and Q9 uses all records with a sale date.</p>
+            <h3>Price Scope</h3>
+            <p>Most analyses include sale prices between $10,000 and $5,000,000, inclusive, resulting in 35,371 eligible records. Q2 uses all recorded prices, Q3 compares results before and after applying the price rule, and Q9 uses all records with a sale date.</p>
 
-          <h3>Geographic Grouping</h3>
-          <p>Cities are identified by city and state, while campus areas are defined by the university field. Map markers are positioned using the median latitude and longitude of recorded sales in each city.</p>
+            <h3>Geographic Grouping</h3>
+            <p>Cities are identified by city and state, while campus areas are defined by the university field. Map markers are positioned using the median latitude and longitude of recorded sales in each city.</p>
 
-          <h3>Calculation Methods</h3>
-          <ul>
-            <li>Median values are used unless a question specifically requires the mean.</li>
-            <li>Days on market is calculated as contract_date minus list_date, measured in days.</li>
-            <li>Sale years and months are derived from sale_date.</li>
-            <li>Property tax burden is calculated by dividing total annual property tax by total sale price, using the same eligible records for both totals. Annual property taxes must be greater than zero and less than 10% of the sale price.</li>
-            <li>All tied results are reported.</li>
-          </ul>
+            <h3>Calculation Methods</h3>
+            <ul>
+              <li>Median values are used unless a question specifically requires the mean.</li>
+              <li>Days on market is calculated as contract_date minus list_date, measured in days.</li>
+              <li>Sale years and months are derived from sale_date.</li>
+              <li>Property tax burden is calculated by dividing total annual property tax by total sale price, using the same eligible records for both totals. Annual property taxes must be greater than zero and less than 10% of the sale price.</li>
+              <li>All tied results are reported.</li>
+            </ul>
 
-          <h3>Missing Values and Data Quality</h3>
-          <p>Missing values are not treated as zero. Records without the required dates or distance measurements are excluded from the corresponding calculations. Missing garage information is classified as Unknown rather than No. Sales sharing the same street address are retained because listing_id identifies individual records.</p>
+            <h3>Missing Values and Data Quality</h3>
+            <p>Missing values are not treated as zero. Records without the required dates or distance measurements are excluded from the corresponding calculations. Missing garage information is classified as Unknown rather than No. Sales sharing the same street address are retained because listing_id identifies individual records.</p>
 
-          <h3>Interactive Analysis</h3>
-          <p>Q1–Q6 use the full dataset under their respective analysis rules. Q7–Q10 respond to their own interactive controls. The Explore section applies multiple filters together, while Compare Two Markets uses independent location selections. All analytical results are calculated directly from the original CSV.</p>
+            <h3>Interactive Analysis</h3>
+            <p>Q1–Q6 use the full dataset under their respective analysis rules. Q7–Q10 respond to their own interactive controls. The Explore section applies multiple filters together, while Compare Two Markets uses independent location selections. All analytical results are calculated directly from the original CSV.</p>
+
+          </div>
         </div>
       </section>
     </div>
@@ -474,6 +517,7 @@
       <p><a href="data/college_town_home_sales.csv">Download CSV</a> · <a href="docs/data_description_sheet.md">Read the data description</a></p>
     </footer>
   </main>
+  <a class="back-to-top" href="#top" aria-label="Back to top"><span aria-hidden="true">↑</span> Back to top</a>
   <script src="vendor/leaflet/leaflet.min.js"></script>
   <script>
     const themeToggle = document.getElementById('theme-toggle');
