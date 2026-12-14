@@ -17,14 +17,14 @@
       color-scheme:light; --ink:#1c2e37; --muted:#53666d; --paper:#f4f3ee; --line:#dfe4df;
       --hero:#163541; --hero-glow:#315957; --accent:#a44125; --gold:#dbad56;
       --surface:#fff; --surface-soft:#faf8f1; --winner:#fff8e9; --track:#edf0ea;
-      --bar:#6f9290; --answer:#354b53; --note:#455b61; --link:#245e63; --shadow:#1829370a;
+      --bar:#6f9290; --positive:#287b68; --negative:#a44125; --answer:#354b53; --note:#455b61; --link:#245e63; --shadow:#1829370a;
       font-family:system-ui,sans-serif; color:var(--ink); background:var(--paper);
     }
     :root[data-theme="dark"] {
       color-scheme:dark; --ink:#edf4f2; --muted:#b4c5c5; --paper:#111d22; --line:#35494f;
       --hero:#0b171c; --hero-glow:#254746; --accent:#f08a63; --gold:#e8c575;
       --surface:#1b2a30; --surface-soft:#22343a; --winner:#47372b; --track:#34484d;
-      --bar:#8db8b4; --answer:#d1dfdc; --note:#d1dfdc; --link:#9fd2cc; --shadow:#0005;
+      --bar:#8db8b4; --positive:#66c5a6; --negative:#ff9a79; --answer:#d1dfdc; --note:#d1dfdc; --link:#9fd2cc; --shadow:#0005;
     }
     * { box-sizing:border-box; }
     body { margin:0; line-height:1.55; }
@@ -65,7 +65,7 @@
     .swatch.mean { background:var(--accent); }
     .compare-chart { display:grid; gap:.45rem; margin:1rem 0 1.5rem; }
     .compare-row { display:grid; grid-template-columns:minmax(8.5rem,10.5rem) minmax(5rem,1fr); gap:.8rem; align-items:center; padding:.35rem .45rem; border-bottom:1px solid var(--line); }
-    .compare-row.winner { background:#fff8e9; border-radius:.35rem; }
+    .compare-row.winner { background:var(--winner); border-radius:.35rem; }
     .city-label { font-size:.86rem; }
     .bar-pair { display:grid; gap:.25rem; }
     .compare-track { width:100%; height:.55rem; background:var(--track); border-radius:1rem; overflow:hidden; }
@@ -78,6 +78,34 @@
     thead { color:var(--muted); font-size:.8rem; } tbody th { font-weight:550; }
     .winner-row { background:var(--winner); } .winner-row th,.winner-row td { font-weight:750; }
     .note { margin-top:1rem; padding:.85rem 1rem; border-left:3px solid var(--gold); background:var(--surface-soft); color:var(--note); font-size:.9rem; }
+    .q3-chart-wrap { overflow-x:auto; margin-top:1rem; }
+    .slope-chart { display:block; width:100%; min-width:760px; height:auto; overflow:visible; }
+    .slope-chart text { fill:var(--ink); font-family:system-ui,sans-serif; font-size:14px; }
+    .slope-chart .axis-label { fill:var(--muted); font-size:13px; font-weight:700; }
+    .slope-chart .rank-line { stroke:var(--bar); stroke-width:2; opacity:.72; }
+    .slope-chart .rank-line.changed { stroke:var(--accent); stroke-width:3; opacity:1; }
+    .slope-chart .rank-dot { fill:var(--bar); }
+    .slope-chart .rank-dot.changed { fill:var(--accent); }
+    .metric-chart { list-style:none; margin:1rem 0 0; padding:0; }
+    .metric-chart li { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:.35rem .8rem; padding:.55rem .4rem; border-bottom:1px solid var(--line); }
+    .metric-chart li:last-child { border-bottom:0; }
+    .metric-label { font-size:.9rem; }
+    .metric-value { font-size:.9rem; font-weight:700; font-variant-numeric:tabular-nums; white-space:nowrap; }
+    .metric-track { position:relative; grid-column:1 / -1; width:100%; height:.85rem; overflow:hidden; border-radius:1rem; background:var(--track); }
+    .metric-bar { position:absolute; top:0; height:100%; border-radius:inherit; }
+    .metric-bar.positive { background:var(--positive); }
+    .metric-bar.negative { background:var(--negative); }
+    .metric-track.diverging::before { position:absolute; z-index:1; top:0; bottom:0; left:50%; width:2px; background:var(--muted); content:""; }
+    .metric-bar.neutral { left:0; background:var(--bar); }
+    .metric-chart li.highlight { background:var(--winner); border-radius:.35rem; font-weight:750; }
+    .metric-chart li.highlight .metric-label,.metric-chart li.highlight .metric-value { font-weight:750; }
+    .metric-chart li.highlight .metric-bar.neutral { background:var(--accent); }
+    .metric-legend { display:flex; flex-wrap:wrap; gap:.8rem 1.2rem; margin-top:1rem; color:var(--muted); font-size:.82rem; }
+    .metric-legend span { display:inline-flex; align-items:center; gap:.4rem; }
+    .metric-legend i { width:.72rem; height:.72rem; border-radius:.15rem; background:var(--positive); }
+    .metric-legend .negative-key { background:var(--negative); }
+    .rank-change { color:var(--accent); font-weight:750; }
+    .table-note { margin-top:.8rem; color:var(--muted); font-size:.82rem; }
     #status { margin:1.5rem 0; color:var(--muted); } [hidden] { display:none!important; }
     footer { margin:2.5rem auto 2rem; padding-top:1rem; border-top:1px solid var(--line); color:var(--muted); font-size:.82rem; }
     footer p+p { margin-top:.35rem; } footer a { color:var(--link); text-underline-offset:.2em; }
@@ -122,6 +150,45 @@
           <p class="note" id="q2-cause"></p>
         </div>
       </section>
+      <section class="section" aria-labelledby="q3-heading">
+        <div class="section-head"><div><span class="qtag">Q3</span><h2 id="q3-heading">Which cities change rank when prices are filtered?</h2></div></div>
+        <div class="panel">
+          <p class="answer" id="q3-answer"></p>
+          <p class="subtitle">Mean sale price rank · rank 1 is highest · all recorded prices compared with valid prices ($10,000–$5,000,000)</p>
+          <div class="q3-chart-wrap"><svg class="slope-chart" id="q3-chart" viewBox="0 0 940 650" role="img" aria-label="Slope chart comparing each city's mean sale price rank using all prices and valid prices"><title>City mean sale price rank, all prices vs valid prices</title><desc>Each line connects a city's rank using all sale rows to its rank using only valid sale prices. Highlighted lines indicate a rank change.</desc></svg></div>
+          <div class="table-wrap"><table aria-label="Q3 mean sale price and ranks by city">
+            <thead><tr><th scope="col">City</th><th scope="col">Mean, all rows</th><th scope="col">Rank</th><th scope="col">Mean, valid prices</th><th scope="col">Rank</th><th scope="col">Rank change</th></tr></thead>
+            <tbody id="q3-rows"></tbody>
+          </table></div>
+          <p class="table-note">Up means the rank number decreased; down means the rank number increased. Means are shown to the nearest cent; ranks use unrounded means.</p>
+        </div>
+      </section>
+      <section class="section" aria-labelledby="q4-heading">
+        <div class="section-head"><div><span class="qtag">Q4</span><h2 id="q4-heading">How did median sale prices change from 2024 to 2025?</h2></div></div>
+        <div class="panel">
+          <p class="answer" id="q4-answer"></p>
+          <p class="subtitle">Percent change in campus-area median sale price · valid prices only · sale year from sale_date</p>
+          <div class="metric-legend" aria-label="Chart legend"><span><i aria-hidden="true"></i>Increase</span><span><i class="negative-key" aria-hidden="true"></i>Decrease</span></div>
+          <ul class="metric-chart" id="q4-chart" aria-label="Q4 percent change in median sale price by campus area"></ul>
+        </div>
+      </section>
+      <section class="section" aria-labelledby="q5-heading">
+        <div class="section-head"><div><span class="qtag">Q5</span><h2 id="q5-heading">Which campus areas take longest to go under contract?</h2></div></div>
+        <div class="panel">
+          <p class="answer" id="q5-answer"></p>
+          <p class="subtitle">Median days on market = contract_date − list_date · rows missing either date are excluded</p>
+          <ul class="metric-chart" id="q5-chart" aria-label="Q5 median days on market by campus area"></ul>
+        </div>
+      </section>
+      <section class="section" aria-labelledby="q6-heading">
+        <div class="section-head"><div><span class="qtag">Q6</span><h2 id="q6-heading">What share of sale prices goes to annual property tax?</h2></div></div>
+        <div class="panel">
+          <p class="answer" id="q6-answer"></p>
+          <p class="subtitle">Total annual property tax ÷ total sale price for the same eligible sales, by campus area</p>
+          <ul class="metric-chart" id="q6-chart" aria-label="Q6 annual property tax as a share of sale price by campus area"></ul>
+          <p class="table-note" id="q6-note"></p>
+        </div>
+      </section>
     </div>
     <footer>
       <p>Source: College-town home sales dataset, version 1.0 (2026). University of Illinois-Deloitte Foundation Center for Business Emerging Technologies.</p>
@@ -149,8 +216,10 @@
     const minimumPrice = 10000;
     const maximumPrice = 5000000;
     const dollars = new Intl.NumberFormat('en-US', { style:'currency', currency:'USD', maximumFractionDigits:0 });
+    const preciseDollars = new Intl.NumberFormat('en-US', { style:'currency', currency:'USD', minimumFractionDigits:2, maximumFractionDigits:2 });
     const integer = new Intl.NumberFormat('en-US');
     const percent = new Intl.NumberFormat('en-US', { style:'percent', minimumFractionDigits:1, maximumFractionDigits:1 });
+    const precisePercent = new Intl.NumberFormat('en-US', { style:'percent', minimumFractionDigits:2, maximumFractionDigits:2 });
 
     // Parse the CSV as text first so identifiers and ZIP codes keep their original form.
     function parseCsv(csv) {
@@ -169,8 +238,11 @@
     }
     function summarize([header, ...rows]) {
       const cityAt = header.indexOf('city'), stateAt = header.indexOf('state'), priceAt = header.indexOf('sale_price');
-      if ([cityAt,stateAt,priceAt].includes(-1)) throw new Error('Missing sales columns');
-      const groups = new Map(); let total=0, eligible=0;
+      const universityAt=header.indexOf('university'), saleDateAt=header.indexOf('sale_date');
+      const listDateAt=header.indexOf('list_date'), contractDateAt=header.indexOf('contract_date');
+      const taxAt=header.indexOf('tax_annual_amount');
+      if ([cityAt,stateAt,priceAt,universityAt,saleDateAt,listDateAt,contractDateAt,taxAt].includes(-1)) throw new Error('Missing sales columns');
+      const groups = new Map(), campusGroups = new Map(); let total=0, eligible=0, q6Eligible=0;
       for (const row of rows) {
         if (row.length === 1 && row[0] === '') continue;
         if (row.length !== header.length) throw new Error('Unexpected sales row length');
@@ -180,16 +252,52 @@
         if (!Number.isFinite(price)) throw new Error('Invalid sale price');
         group.all.push(price); total++;
         if (price >= minimumPrice && price <= maximumPrice) { group.valid.push(price); eligible++; }
+
+        const university=row[universityAt];
+        if (!campusGroups.has(university)) campusGroups.set(university,{label:university,price2024:[],price2025:[],days:[],taxTotal:0,saleTotal:0,taxRows:0});
+        const campus=campusGroups.get(university), validPrice=price>=minimumPrice&&price<=maximumPrice;
+        const saleDate=row[saleDateAt];
+        if (validPrice && saleDate) {
+          const year=Number(saleDate.slice(0,4));
+          if (year===2024) campus.price2024.push(price);
+          if (year===2025) campus.price2025.push(price);
+        }
+        if (row[listDateAt] && row[contractDateAt]) {
+          const listed=Date.parse(row[listDateAt]+'T00:00:00Z'), contracted=Date.parse(row[contractDateAt]+'T00:00:00Z');
+          if (Number.isFinite(listed)&&Number.isFinite(contracted)) campus.days.push((contracted-listed)/86400000);
+        }
+        const tax=Number(row[taxAt]);
+        if (validPrice && Number.isFinite(tax) && tax>0 && tax<price*.10) {
+          campus.taxTotal+=tax; campus.saleTotal+=price; campus.taxRows++; q6Eligible++;
+        }
       }
       if (!total) throw new Error('No sales records');
       const cities = Array.from(groups.values(), city => {
         const mean = city.all.reduce((sum,value)=>sum+value,0)/city.all.length;
+        const validMean = city.valid.reduce((sum,value)=>sum+value,0)/city.valid.length;
         const med = median(city.all);
-        return { label:city.label, q1:city.valid.length ? median(city.valid) : null, mean, median:med, gap:(mean-med)/med, count:city.all.length, aboveMaximum:city.all.filter(value=>value>maximumPrice).length, maxPrice:Math.max(...city.all) };
+        return { label:city.label, q1:city.valid.length ? median(city.valid) : null, mean, validMean, median:med, gap:(mean-med)/med, count:city.all.length, aboveMaximum:city.all.filter(value=>value>maximumPrice).length, maxPrice:Math.max(...city.all) };
       });
       const q1 = cities.filter(city=>city.q1!==null).sort((a,b)=>b.q1-a.q1 || a.label.localeCompare(b.label,'en-US'));
       const q2 = [...cities].sort((a,b)=>b.gap-a.gap || a.label.localeCompare(b.label,'en-US'));
-      return { total, eligible, q1, q2, cityCount:cities.length };
+      const rankCities=(metric)=>{
+        const ordered=[...cities].sort((a,b)=>b[metric]-a[metric]||a.label.localeCompare(b.label,'en-US'));
+        const ranks=new Map(); let previous=null,rank=0;
+        ordered.forEach((city,index)=>{if(index===0||city[metric]!==previous)rank=index+1;ranks.set(city.label,rank);previous=city[metric];});
+        return ranks;
+      };
+      const allRanks=rankCities('mean'), validRanks=rankCities('validMean');
+      const q3=cities.map(city=>({label:city.label,allMean:city.mean,validMean:city.validMean,allRank:allRanks.get(city.label),validRank:validRanks.get(city.label),rankChange:allRanks.get(city.label)-validRanks.get(city.label)}));
+      const q4=[],q5=[],q6=[];
+      for(const campus of campusGroups.values()) {
+        if(campus.price2024.length&&campus.price2025.length) {
+          const median2024=median(campus.price2024),median2025=median(campus.price2025);
+          q4.push({label:campus.label,median2024,median2025,change:(median2025-median2024)/median2024});
+        }
+        if(campus.days.length) q5.push({label:campus.label,days:median(campus.days),count:campus.days.length});
+        if(campus.taxRows) q6.push({label:campus.label,burden:campus.taxTotal/campus.saleTotal,taxTotal:campus.taxTotal,saleTotal:campus.saleTotal,count:campus.taxRows});
+      }
+      return { total, eligible, q1, q2, q3, q4, q5, q6, q6Eligible, cityCount:cities.length };
     }
     function el(tag, text, className) { const node=document.createElement(tag); node.textContent=text; if(className) node.className=className; return node; }
     function renderChart(targetId, cities, metric, winner) {
@@ -214,6 +322,96 @@
         row.append(pair); target.append(row);
       }
     }
+    function svgNode(name, attributes={}, text='') {
+      const node=document.createElementNS('http://www.w3.org/2000/svg',name);
+      for(const [key,value] of Object.entries(attributes)) node.setAttribute(key,value);
+      if(text) node.textContent=text;
+      return node;
+    }
+    function ordinal(rank) {
+      const mod100=rank%100;
+      if(mod100>=11&&mod100<=13) return rank+'th';
+      return rank+({1:'st',2:'nd',3:'rd'}[rank%10]||'th');
+    }
+    function joinNames(items) {
+      if(items.length<2) return items[0]||'';
+      if(items.length===2) return items[0]+' and '+items[1];
+      return items.slice(0,-1).join(', ')+', and '+items[items.length-1];
+    }
+    function renderQ3(data) {
+      const moved=data.q3.filter(city=>city.rankChange!==0);
+      const descriptions=moved.map(city=>city.label+' moves '+(city.rankChange>0?'up ':'down ')+Math.abs(city.rankChange)+' '+(Math.abs(city.rankChange)===1?'position':'positions')+' ('+ordinal(city.allRank)+' to '+ordinal(city.validRank)+')');
+      document.getElementById('q3-answer').textContent=moved.length?descriptions.join('; ')+'.': 'No city changes rank when the valid-price rule is applied.';
+      const svg=document.getElementById('q3-chart'), xAll=370, xValid=680, top=68, step=31;
+      for(const [x,label] of [[6,'City'],[xAll,'All rows'],[xValid,'Valid prices']]) svg.append(svgNode('text',{x,y:26,'text-anchor':x===6?'start':'middle',class:'axis-label'},label));
+      const ordered=[...data.q3].sort((a,b)=>a.allRank-b.allRank||a.label.localeCompare(b.label,'en-US'));
+      for(const city of ordered) {
+        const yAll=top+(city.allRank-1)*step, yValid=top+(city.validRank-1)*step, changed=city.rankChange!==0;
+        const line=svgNode('line',{x1:xAll,y1:yAll,x2:xValid,y2:yValid,class:'rank-line'+(changed?' changed':'')});
+        line.append(svgNode('title',{},city.label+': '+ordinal(city.allRank)+' using all rows; '+ordinal(city.validRank)+' using valid prices'));
+        svg.append(line);
+        svg.append(svgNode('circle',{cx:xAll,cy:yAll,r:changed?5:4,class:'rank-dot'+(changed?' changed':'')}));
+        svg.append(svgNode('circle',{cx:xValid,cy:yValid,r:changed?5:4,class:'rank-dot'+(changed?' changed':'')}));
+        svg.append(svgNode('text',{x:6,y:yAll+5},city.label));
+        svg.append(svgNode('text',{x:xAll-15,y:yAll+5,'text-anchor':'end'},String(city.allRank)));
+        svg.append(svgNode('text',{x:xValid+15,y:yValid+5},String(city.validRank)));
+      }
+      const body=document.getElementById('q3-rows');
+      for(const city of ordered) {
+        const row=document.createElement('tr'); if(city.rankChange!==0) row.className='winner-row';
+        const name=el('th',city.label); name.scope='row';
+        const change=city.rankChange===0?'No change':(city.rankChange>0?'Up '+city.rankChange:'Down '+Math.abs(city.rankChange));
+        const changeCell=el('td',change,city.rankChange===0?'':'rank-change');
+        row.append(name,el('td',preciseDollars.format(city.allMean)),el('td',String(city.allRank)),el('td',preciseDollars.format(city.validMean)),el('td',String(city.validRank)),changeCell);
+        body.append(row);
+      }
+    }
+    function metricRow(list,label,valueText,ratio,{highlight=false,diverging=false,title=label}={}) {
+      const row=document.createElement('li');
+      if(highlight) row.classList.add('highlight');
+      row.title=title;
+      row.setAttribute('aria-label',label+': '+valueText);
+      row.append(el('span',label,'metric-label'),el('span',valueText,'metric-value'));
+      const track=el('span','','metric-track'+(diverging?' diverging':'')); track.setAttribute('aria-hidden','true');
+      const bar=el('span','','metric-bar '+(diverging?(ratio<0?'negative':'positive'):'neutral'));
+      if(diverging) { const width=Math.abs(ratio)*50; bar.style.width=width+'%'; bar.style.left=(ratio<0?50-width:50)+'%'; }
+      else bar.style.width=(ratio*100)+'%';
+      track.append(bar); row.append(track); list.append(row);
+      return row;
+    }
+    function renderQ4(campuses) {
+      const maxChange=Math.max(...campuses.map(area=>area.change)), increases=campuses.filter(area=>area.change===maxChange);
+      const decreases=campuses.filter(area=>area.change<0).sort((a,b)=>a.change-b.change);
+      const increaseText=joinNames(increases.map(area=>area.label))+' ('+precisePercent.format(maxChange)+')';
+      const decreaseText=decreases.length?decreases.map(area=>area.label+' ('+precisePercent.format(area.change)+')').join('; '):'none';
+      document.getElementById('q4-answer').textContent='Largest increase: '+increaseText+'. Campus areas with decreases: '+decreaseText+'.';
+      const chart=document.getElementById('q4-chart'), maxMagnitude=Math.max(...campuses.map(area=>Math.abs(area.change)));
+      for(const area of [...campuses].sort((a,b)=>b.change-a.change||a.label.localeCompare(b.label,'en-US'))) {
+        const isMax=area.change===maxChange;
+        metricRow(chart,area.label,precisePercent.format(area.change),area.change/maxMagnitude,{highlight:isMax,diverging:true,title:area.label+': 2024 median '+preciseDollars.format(area.median2024)+'; 2025 median '+preciseDollars.format(area.median2025)+'; change '+precisePercent.format(area.change)});
+      }
+    }
+    function renderQ5(campuses) {
+      const slowest=Math.max(...campuses.map(area=>area.days)), fastest=Math.min(...campuses.map(area=>area.days));
+      const slowAreas=campuses.filter(area=>area.days===slowest), fastAreas=campuses.filter(area=>area.days===fastest);
+      document.getElementById('q5-answer').textContent='Slowest: '+joinNames(slowAreas.map(area=>area.label))+' at '+integer.format(slowest)+' days. Fastest: '+joinNames(fastAreas.map(area=>area.label))+' at '+(fastest%1?fastest.toFixed(1):integer.format(fastest))+' days.';
+      const chart=document.getElementById('q5-chart');
+      for(const area of [...campuses].sort((a,b)=>b.days-a.days||a.label.localeCompare(b.label,'en-US'))) {
+        const display=area.days%1?area.days.toFixed(1):integer.format(area.days);
+        metricRow(chart,area.label,display+' days',area.days/slowest,{highlight:area.days===slowest||area.days===fastest,title:area.label+': median '+display+' days from '+integer.format(area.count)+' sales with both dates'});
+      }
+    }
+    function renderQ6(campuses,totalRows) {
+      const highest=Math.max(...campuses.map(area=>area.burden)), lowest=Math.min(...campuses.map(area=>area.burden));
+      const highAreas=campuses.filter(area=>area.burden===highest),lowAreas=campuses.filter(area=>area.burden===lowest);
+      document.getElementById('q6-answer').textContent='Highest: '+joinNames(highAreas.map(area=>area.label))+' at '+precisePercent.format(highest)+'. Lowest: '+joinNames(lowAreas.map(area=>area.label))+' at '+precisePercent.format(lowest)+'.';
+      const chart=document.getElementById('q6-chart');
+      for(const area of [...campuses].sort((a,b)=>b.burden-a.burden||a.label.localeCompare(b.label,'en-US'))) {
+        const title=area.label+': '+precisePercent.format(area.burden)+' across '+integer.format(area.count)+' eligible sales; tax total '+preciseDollars.format(area.taxTotal)+'; sale-price total '+preciseDollars.format(area.saleTotal);
+        metricRow(chart,area.label,precisePercent.format(area.burden),area.burden/highest,{highlight:area.burden===highest||area.burden===lowest,title});
+      }
+      document.getElementById('q6-note').textContent='Across all campus areas, '+integer.format(totalRows)+' sales meet the shared rule: valid sale price and annual tax greater than zero but less than 10% of sale price. Each campus-area rate uses the same eligible rows in both totals.';
+    }
     function render(data) {
       document.getElementById('sales').textContent=integer.format(data.total);
       document.getElementById('cities').textContent=integer.format(data.cityCount);
@@ -231,6 +429,10 @@
         body.append(row);
       }
       document.getElementById('q2-cause').textContent=q2winner.label+'’s gap comes from a long upper tail: '+integer.format(q2winner.aboveMaximum)+' sales exceed $5 million, including one recorded at '+dollars.format(q2winner.maxPrice)+'. These unusually high values pull the mean upward much more than the median.';
+      renderQ3(data);
+      renderQ4(data.q4);
+      renderQ5(data.q5);
+      renderQ6(data.q6,data.q6Eligible);
     }
     async function loadReport() {
       const status=document.getElementById('status');
