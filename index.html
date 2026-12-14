@@ -6,6 +6,7 @@
   <meta name="description" content="A data report on home sale prices across 18 U.S. college towns.">
   <title>College-Town Home Sales | Price Report</title>
   <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
   <script>
     try {
       const savedTheme = localStorage.getItem('college-sales-theme');
@@ -137,6 +138,44 @@
     .explore-chart .metric-value { white-space:normal; text-align:right; }
     .explore-chart .metric-chart li { grid-template-columns:minmax(7rem,11rem) minmax(5rem,1fr) auto; }
     .explore-status { min-height:1.4em; color:var(--muted); font-size:.86rem; }
+    .explore-subhead { margin:1.5rem 0 .35rem; font-size:1.15rem; }
+    #explore-map { width:100%; height:26rem; margin-top:.75rem; border:1px solid var(--line); border-radius:.55rem; background:var(--surface-soft); z-index:0; }
+    .leaflet-container { color:var(--ink); font:inherit; }
+    .leaflet-popup-content-wrapper,.leaflet-popup-tip { background:var(--surface); color:var(--ink); }
+    :root[data-theme="dark"] .leaflet-bar a { background-color:var(--surface); color:var(--ink); border-color:var(--line); }
+    :root[data-theme="dark"] .leaflet-control-attribution { background:var(--surface-soft); color:var(--muted); }
+    .map-popup { display:grid; gap:.2rem; min-width:10rem; }
+    .map-popup strong { color:var(--ink); }
+    .map-attribution { margin-top:.4rem; color:var(--muted); font-size:.75rem; }
+    .map-attribution a { color:var(--link); }
+    .compare-controls { grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr)); }
+    .comparison-cards { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.85rem; }
+    .comparison-card { min-width:0; padding:1rem; border:1px solid var(--line); border-radius:.65rem; background:var(--surface-soft); }
+    .comparison-card h3 { margin:0 0 .65rem; font-size:1.08rem; overflow-wrap:anywhere; }
+    .comparison-card dl { display:grid; gap:.45rem; margin:0; }
+    .comparison-card dl div { display:flex; justify-content:space-between; align-items:baseline; gap:.8rem; padding-top:.4rem; border-top:1px solid var(--line); }
+    .comparison-card dt { color:var(--muted); font-size:.85rem; }
+    .comparison-card dd { margin:0; text-align:right; font-weight:700; font-variant-numeric:tabular-nums; }
+    .sort-button { display:inline-flex; align-items:center; gap:.25rem; padding:.25rem .15rem; border:0; background:transparent; color:var(--ink); font:inherit; font-weight:700; text-align:inherit; cursor:pointer; }
+    .sort-button:focus-visible { outline:3px solid var(--gold); outline-offset:2px; border-radius:.2rem; }
+    .sort-button[aria-pressed="true"] { color:var(--link); }
+    .sort-icon { color:var(--muted); font-size:.9em; }
+    .sort-button[aria-pressed="true"] .sort-icon { color:var(--accent); }
+    #explore-results-table { table-layout:fixed; }
+    #explore-results-table th,#explore-results-table td { white-space:normal; overflow-wrap:anywhere; }
+    #explore-results-table th { text-align:left; }
+    #explore-results-table td { text-align:right; }
+    #explore-results-table th:first-child,#explore-results-table td:first-child { padding-left:0; }
+    #explore-results-table th:last-child,#explore-results-table td:last-child { padding-right:0; }
+    #explore-results-table th:nth-child(1) { width:20%; }
+    #explore-results-table th:nth-child(2) { width:10%; }
+    #explore-results-table th:nth-child(3),#explore-results-table th:nth-child(4) { width:19%; }
+    #explore-results-table th:nth-child(5) { width:16%; }
+    #explore-results-table th:nth-child(6) { width:16%; }
+    #explore-results-table .explore-sort-head { text-align:right; }
+    #explore-results-table .explore-sort-head:first-child { text-align:left; }
+    #explore-results-table .explore-sort-head button { max-width:100%; }
+    #explore-table-wrap { overflow:visible; }
     .interactive-chart[hidden] { display:none!important; }
     .chart-empty { margin:1rem 0 0; padding:.8rem 1rem; border-left:3px solid var(--gold); background:var(--surface-soft); color:var(--note); }
     .svg-scroll { overflow-x:auto; margin-top:1rem; }
@@ -155,6 +194,8 @@
     @media(max-width:38rem) { .overview { grid-template-columns:1fr 1fr; } .overview div:last-child { grid-column:1/-1; } .chart li { grid-template-columns:minmax(7rem,8rem) minmax(2.5rem,1fr) 6.3rem; gap:.45rem; font-size:.8rem; } }
     @media(max-width:38rem) { .interactive-controls { grid-template-columns:1fr; } .monthly-chart,.histogram-chart { min-width:620px; } }
     @media(max-width:38rem) { .explore-metrics,.distance-inputs { grid-template-columns:1fr; } .explore-chart .metric-chart li { grid-template-columns:minmax(6.5rem,1fr) auto; } .explore-chart .metric-chart .metric-track { grid-column:1/-1; grid-row:2; } .explore-chart .metric-chart .metric-value { grid-column:2; grid-row:1; } }
+    @media(max-width:52rem) { .comparison-cards { grid-template-columns:1fr; } }
+    @media(max-width:38rem) { #explore-map { height:21rem; } #explore-results-table { font-size:.68rem; } #explore-results-table th,#explore-results-table td { padding:.45rem .18rem; } #explore-results-table .sort-button { gap:.1rem; font-size:.68rem; } }
   </style>
 </head>
 <body>
@@ -311,12 +352,49 @@
               </div>
             </div>
           </div>
+          <h3 class="explore-subhead">Explore all 18 city locations</h3>
+          <p class="subtitle">Locations use the median latitude and longitude of each city’s recorded sales. Markers remain selectable when current filters return no sales.</p>
+          <div id="explore-map" role="application" aria-label="Map of city sale locations"></div>
+          <p class="map-attribution">Map tiles © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a>.</p>
+          <p class="explore-status" id="explore-map-status" role="status" aria-live="polite"></p>
           <div class="explore-metrics" aria-live="polite">
             <dl class="explore-metric"><dt>Matching sales</dt><dd id="explore-count">—</dd></dl>
             <dl class="explore-metric"><dt>Median sale price</dt><dd id="explore-median">—</dd></dl>
           </div>
           <p class="interactive-answer" id="explore-answer" aria-live="polite"></p>
           <div class="explore-chart"><ol class="metric-chart" id="explore-city-chart" aria-label="Median sale price by city for filtered sales"></ol></div>
+          <h3 class="explore-subhead">City results for the current filters</h3>
+          <p class="subtitle">Select a column heading to sort. Blank days-on-market or distance values are shown as a dash and sort last.</p>
+          <div id="explore-table-wrap">
+            <table id="explore-results-table" aria-label="City summary for filtered Explore sales">
+              <thead><tr>
+                <th scope="col" class="explore-sort-head" data-sort-column="city"><button class="sort-button" type="button" data-sort="city">City <span class="sort-icon" aria-hidden="true">⇅</span></button></th>
+                <th scope="col" class="explore-sort-head" data-sort-column="count"><button class="sort-button" type="button" data-sort="count">Sales <span class="sort-icon" aria-hidden="true">⇅</span></button></th>
+                <th scope="col" class="explore-sort-head" data-sort-column="medianPrice"><button class="sort-button" type="button" data-sort="medianPrice">Median price <span class="sort-icon" aria-hidden="true">⇅</span></button></th>
+                <th scope="col" class="explore-sort-head" data-sort-column="meanPrice"><button class="sort-button" type="button" data-sort="meanPrice">Mean price <span class="sort-icon" aria-hidden="true">⇅</span></button></th>
+                <th scope="col" class="explore-sort-head" data-sort-column="days"><button class="sort-button" type="button" data-sort="days">Median days on market <span class="sort-icon" aria-hidden="true">⇅</span></button></th>
+                <th scope="col" class="explore-sort-head" data-sort-column="miles"><button class="sort-button" type="button" data-sort="miles">Median miles <span class="sort-icon" aria-hidden="true">⇅</span></button></th>
+              </tr></thead>
+              <tbody id="explore-results-rows"></tbody>
+            </table>
+            <p class="chart-empty" id="explore-table-empty" hidden>No cities have sales matching the current Explore filters.</p>
+          </div>
+        </div>
+      </section>
+      <section class="section" aria-labelledby="compare-markets-heading" id="compare-markets">
+        <div class="section-head"><div><span class="qtag">Compare</span><h2 id="compare-markets-heading">Compare Two Markets</h2></div></div>
+        <div class="panel">
+          <p class="subtitle">Comparison controls are independent of Explore filters. All metrics use valid-price sales; days on market requires both dates, and distance requires a recorded miles_to_campus value.</p>
+          <div class="interactive-controls compare-controls">
+            <label class="control" for="compare-level">Compare by<select id="compare-level"><option value="city">City</option><option value="campus">Campus area</option></select></label>
+            <label class="control" for="compare-location-a">First market<select id="compare-location-a"></select></label>
+            <label class="control" for="compare-location-b">Second market<select id="compare-location-b"></select></label>
+          </div>
+          <p class="interactive-answer" id="compare-answer" aria-live="polite"></p>
+          <div class="comparison-cards">
+            <article class="comparison-card" aria-label="First market comparison"><h3 id="compare-title-a"></h3><dl><div><dt>Median sale price</dt><dd id="compare-price-a"></dd></div><div><dt>Valid-price sales</dt><dd id="compare-count-a"></dd></div><div><dt>Median days on market</dt><dd id="compare-days-a"></dd></div><div><dt>Median distance from campus</dt><dd id="compare-miles-a"></dd></div></dl></article>
+            <article class="comparison-card" aria-label="Second market comparison"><h3 id="compare-title-b"></h3><dl><div><dt>Median sale price</dt><dd id="compare-price-b"></dd></div><div><dt>Valid-price sales</dt><dd id="compare-count-b"></dd></div><div><dt>Median days on market</dt><dd id="compare-days-b"></dd></div><div><dt>Median distance from campus</dt><dd id="compare-miles-b"></dd></div></dl></article>
+          </div>
         </div>
       </section>
     </div>
@@ -325,6 +403,7 @@
       <p><a href="data/college_town_home_sales.csv">Download CSV</a> · <a href="docs/data_description_sheet.md">Read the data description</a></p>
     </footer>
   </main>
+  <script src="vendor/leaflet/leaflet.min.js"></script>
   <script>
     const themeToggle = document.getElementById('theme-toggle');
     const themeIcon = document.getElementById('theme-icon');
@@ -340,6 +419,7 @@
       document.documentElement.dataset.theme = theme;
       try { localStorage.setItem('college-sales-theme', theme); } catch (_) { /* Keep the selected theme for this visit. */ }
       updateThemeButton();
+      window.dispatchEvent(new Event('college-sales-theme-change'));
     });
     updateThemeButton();
 
@@ -351,8 +431,10 @@
     const integer = new Intl.NumberFormat('en-US');
     const percent = new Intl.NumberFormat('en-US', { style:'percent', minimumFractionDigits:1, maximumFractionDigits:1 });
     const precisePercent = new Intl.NumberFormat('en-US', { style:'percent', minimumFractionDigits:2, maximumFractionDigits:2 });
+    const preciseNumber = new Intl.NumberFormat('en-US', { maximumFractionDigits:2 });
     const saleNoun = count => integer.format(count)+' '+(count===1?'sale':'sales');
     const bedroomPhrase = count => count===1?'1 bedroom':integer.format(count)+' bedrooms';
+    let exploreMap=null,exploreMapBounds=null;
 
     // Parse the CSV as text first so identifiers and ZIP codes keep their original form.
     function parseCsv(csv) {
@@ -374,7 +456,8 @@
       const universityAt=header.indexOf('university'), saleDateAt=header.indexOf('sale_date');
       const listDateAt=header.indexOf('list_date'), contractDateAt=header.indexOf('contract_date');
       const taxAt=header.indexOf('tax_annual_amount'), bedsAt=header.indexOf('beds'), milesAt=header.indexOf('miles_to_campus'), garageAt=header.indexOf('has_garage');
-      if ([cityAt,stateAt,priceAt,universityAt,saleDateAt,listDateAt,contractDateAt,taxAt,bedsAt,milesAt,garageAt].includes(-1)) throw new Error('Missing sales columns');
+      const latitudeAt=header.indexOf('latitude'),longitudeAt=header.indexOf('longitude');
+      if ([cityAt,stateAt,priceAt,universityAt,saleDateAt,listDateAt,contractDateAt,taxAt,bedsAt,milesAt,garageAt,latitudeAt,longitudeAt].includes(-1)) throw new Error('Missing sales columns');
       const groups = new Map(), campusGroups = new Map(), records=[]; let total=0, eligible=0, q6Eligible=0;
       const optionalNumber=value=>value===''||!Number.isFinite(Number(value))?null:Number(value);
       for (const row of rows) {
@@ -406,7 +489,7 @@
           campus.taxTotal+=tax; campus.saleTotal+=price; campus.taxRows++; q6Eligible++;
         }
         const garage=row[garageAt]==='1'?true:row[garageAt]==='0'?false:null;
-        records.push({cityLabel:label,university:university||null,price:row[priceAt]===''?null:price,validPrice,beds:optionalNumber(row[bedsAt]),saleDate:row[saleDateAt]||null,listDate:row[listDateAt]||null,contractDate:row[contractDateAt]||null,miles:optionalNumber(row[milesAt]),garage});
+        records.push({cityLabel:label,university:university||null,price:row[priceAt]===''?null:price,validPrice,beds:optionalNumber(row[bedsAt]),saleDate:row[saleDateAt]||null,listDate:row[listDateAt]||null,contractDate:row[contractDateAt]||null,miles:optionalNumber(row[milesAt]),latitude:optionalNumber(row[latitudeAt]),longitude:optionalNumber(row[longitudeAt]),garage});
       }
       if (!total) throw new Error('No sales records');
       const cities = Array.from(groups.values(), city => {
@@ -762,6 +845,25 @@
         year:[...new Set(records.map(row=>{const date=isoDateParts(row.saleDate);return date?date.year:null;}).filter(value=>value!==null))].sort((a,b)=>a-b),
         beds:[...new Set(records.map(row=>row.beds).filter(value=>value!==null))].sort((a,b)=>a-b)
       };
+      const locationsByCity=new Map();
+      for(const row of records) {
+        if(row.latitude===null||row.longitude===null) continue;
+        if(!locationsByCity.has(row.cityLabel)) locationsByCity.set(row.cityLabel,{label:row.cityLabel,rows:[],latitudes:[],longitudes:[]});
+        const location=locationsByCity.get(row.cityLabel);location.rows.push(row);location.latitudes.push(row.latitude);location.longitudes.push(row.longitude);
+      }
+      const mapLocations=[...locationsByCity.values()].map(location=>({...location,latitude:median(location.latitudes),longitude:median(location.longitudes)}));
+      const dayCount=row=>{
+        if(!row.listDate||!row.contractDate) return null;
+        const listed=Date.parse(row.listDate+'T00:00:00Z'),contracted=Date.parse(row.contractDate+'T00:00:00Z');
+        return Number.isFinite(listed)&&Number.isFinite(contracted)?(contracted-listed)/86400000:null;
+      };
+      let exploreSort={key:'city',direction:'asc'};
+      const tableBody=document.getElementById('explore-results-rows');
+      const tableEmpty=document.getElementById('explore-table-empty');
+      const citySelect=document.getElementById(ids.city);
+      const mapMarkers=new Map();
+      const compareLevel=document.getElementById('compare-level');
+      const compareNameA=document.getElementById('compare-location-a'),compareNameB=document.getElementById('compare-location-b');
       const defaults={campus:'all',city:'all',year:'all',beds:'all',minPrice:String(minimumPrice),maxPrice:String(maximumPrice),minMiles:String(distanceMin),maxMiles:String(distanceMax),garage:'any'};
       const params=new URLSearchParams(location.search);
       for(const key of ['campus','city','year','beds','minPrice','maxPrice','minMiles','maxMiles','garage']) {
@@ -808,6 +910,110 @@
         const span=distanceMax-distanceMin||1,fill=document.getElementById('explore-distance-fill');
         fill.style.left=((low-distanceMin)/span*100)+'%';fill.style.width=((high-low)/span*100)+'%';
       };
+      const summarizeCities=matches=>{
+        const groups=new Map();
+        for(const row of matches) {
+          if(!groups.has(row.cityLabel)) groups.set(row.cityLabel,{label:row.cityLabel,prices:[],days:[],miles:[]});
+          const group=groups.get(row.cityLabel);group.prices.push(row.price);
+          const days=dayCount(row);if(days!==null) group.days.push(days);
+          if(row.miles!==null) group.miles.push(row.miles);
+        }
+        return [...groups.values()].map(group=>({
+          label:group.label,count:group.prices.length,prices:group.prices,
+          medianPrice:median(group.prices),meanPrice:group.prices.reduce((sum,value)=>sum+value,0)/group.prices.length,
+          days:group.days.length?median(group.days):null,miles:group.miles.length?median(group.miles):null
+        }));
+      };
+      const renderCityTable=cities=>{
+        tableBody.replaceChildren();
+        const key=exploreSort.key,direction=exploreSort.direction==='asc'?1:-1;
+        const sorted=[...cities].sort((a,b)=>{
+          const left=a[key],right=b[key];
+          if(left===null&&right===null) return a.label.localeCompare(b.label,'en-US');
+          if(left===null) return 1;if(right===null) return -1;
+          const comparison=key==='city'?String(left).localeCompare(String(right),'en-US'):left-right;
+          return comparison*direction||a.label.localeCompare(b.label,'en-US');
+        });
+        const headers=[...document.querySelectorAll('#explore-results-table th[data-sort-column]')];
+        for(const header of headers) {
+          const active=header.dataset.sortColumn===key,button=header.querySelector('button'),icon=button.querySelector('.sort-icon');
+          header.setAttribute('aria-sort',active?(exploreSort.direction==='asc'?'ascending':'descending'):'none');
+          button.setAttribute('aria-pressed',String(active));
+          const heading=button.firstChild.textContent.trim();
+          button.setAttribute('aria-label','Sort by '+heading+(active?', currently '+exploreSort.direction:' ascending'));
+          icon.textContent=active?(exploreSort.direction==='asc'?'↑':'↓'):'↕';
+        }
+        for(const city of sorted) {
+          const row=document.createElement('tr');
+          const values=[city.label,saleNoun(city.count),inputDollars.format(city.medianPrice),inputDollars.format(city.meanPrice),city.days===null?'—':preciseNumber.format(city.days)+' days',city.miles===null?'—':city.miles.toFixed(2)+' mi'];
+          values.forEach((value,index)=>{const cell=document.createElement('td');cell.textContent=value;cell.dataset.label=['City','Sales','Median price','Mean price','Median days on market','Median miles'][index];row.append(cell);});
+          tableBody.append(row);
+        }
+        tableEmpty.hidden=sorted.length>0;
+      };
+      const popupContent=(location,cityStats,selectedCampus)=>{
+        const box=document.createElement('div');box.className='map-popup';
+        box.append(el('strong',location.label));
+        const stats=cityStats.get(location.label);
+        box.append(el('span','Matching sales: '+integer.format(stats?.count||0)));
+        box.append(el('span','Median sale price: '+(stats?inputDollars.format(stats.medianPrice):'No median')));
+        if(selectedCampus!=='all'&&!location.rows.some(row=>row.university===selectedCampus)) box.append(el('span','This city is outside the selected campus area.'));
+        return box;
+      };
+      const refreshMap=(cityStats,values)=>{
+        for(const location of mapLocations) {
+          const marker=mapMarkers.get(location.label);if(!marker) continue;
+          marker.setPopupContent(popupContent(location,cityStats,values.campus));
+          const selected=values.city===location.label;
+          marker.setStyle({color:selected?'#fff':getComputedStyle(document.documentElement).getPropertyValue('--surface').trim(),fillColor:getComputedStyle(document.documentElement).getPropertyValue(selected?'--accent':'--bar').trim(),weight:selected?3:2,fillOpacity:.9});
+          marker.setRadius(selected?10:8);
+        }
+      };
+      const initializeMap=()=>{
+        const status=document.getElementById('explore-map-status');
+        if(!window.L) { status.textContent='The interactive map library could not be loaded. The city filters and results remain available below.';return; }
+        exploreMap=window.L.map('explore-map',{scrollWheelZoom:false,worldCopyJump:true});
+        window.L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'}).addTo(exploreMap);
+        for(const location of mapLocations) {
+          const marker=window.L.circleMarker([location.latitude,location.longitude],{radius:8,color:getComputedStyle(document.documentElement).getPropertyValue('--surface').trim(),weight:2,fillColor:getComputedStyle(document.documentElement).getPropertyValue('--bar').trim(),fillOpacity:.9});
+          marker.bindTooltip(location.label,{direction:'top',offset:[0,-7]});marker.bindPopup(popupContent(location,new Map(),'all'));
+          marker.on('click',()=>{citySelect.value=location.label;citySelect.dispatchEvent(new Event('change',{bubbles:true}));});
+          marker.addTo(exploreMap);mapMarkers.set(location.label,marker);
+        }
+        if(mapLocations.length) {
+          exploreMapBounds=window.L.latLngBounds(mapLocations.map(location=>[location.latitude,location.longitude]));
+          exploreMap.fitBounds(exploreMapBounds,{padding:[24,24],maxZoom:5});
+        }
+        status.textContent=mapLocations.length+' city markers. Select a marker to apply its city to the Explore filters.';
+      };
+      const renderMarketComparison=()=>{
+        const level=compareLevel.value==='campus'?'university':'cityLabel';
+        const labels=[compareNameA.value,compareNameB.value];
+        labels.forEach((label,index)=>{
+          const suffix=index===0?'a':'b';
+          const sales=records.filter(row=>row.validPrice&&row.price!==null&&row[level]===label);
+          const days=sales.map(dayCount).filter(value=>value!==null);
+          const miles=sales.map(row=>row.miles).filter(value=>value!==null);
+          document.getElementById('compare-title-'+suffix).textContent=label||'Choose a market';
+          document.getElementById('compare-count-'+suffix).textContent=integer.format(sales.length);
+          document.getElementById('compare-price-'+suffix).textContent=sales.length?inputDollars.format(median(sales.map(row=>row.price))):'— (no eligible sales)';
+          document.getElementById('compare-days-'+suffix).textContent=days.length?preciseNumber.format(median(days))+' days ('+integer.format(days.length)+' with both dates)':'— (no sales with both dates)';
+          document.getElementById('compare-miles-'+suffix).textContent=miles.length?preciseNumber.format(median(miles))+' mi ('+integer.format(miles.length)+' with a distance)':'— (no recorded distances)';
+        });
+        document.getElementById('compare-answer').textContent='Both markets use all valid-price sales from the full CSV, regardless of Explore selections. Missing dates and missing miles_to_campus are excluded only from their respective medians.';
+      };
+      const fillComparisonLocations=()=>{
+        const options=compareLevel.value==='campus'?selects.campus:selects.city;
+        populateSelect('compare-location-a',options,options[0]);
+        populateSelect('compare-location-b',options,options[1]||options[0]);
+        renderMarketComparison();
+      };
+      const tableSortButtons=document.querySelectorAll('#explore-results-table .sort-button');
+      for(const button of tableSortButtons) button.addEventListener('click',()=>{
+        const key=button.dataset.sort;
+        exploreSort=exploreSort.key===key?{key,direction:exploreSort.direction==='asc'?'desc':'asc'}:{key,direction:'asc'};
+        renderExplore();
+      });
       const renderExplore=()=>{
         const values=getValues();
         writeUrl(values);
@@ -826,26 +1032,38 @@
           if(values.garage==='unknown'&&row.garage!==null) return false;
           return true;
         }):[];
+        const cities=summarizeCities(matches),cityStats=new Map(cities.map(city=>[city.label,city]));
+        refreshMap(cityStats,values);renderCityTable(cities);
         const countNode=document.getElementById('explore-count'),medianNode=document.getElementById('explore-median'),answer=document.getElementById('explore-answer'),chart=document.getElementById('explore-city-chart');
         countNode.textContent=integer.format(matches.length); chart.replaceChildren();
         if(!validInputs) {
           medianNode.textContent='—'; answer.textContent='Enter a valid inclusive price and distance range within the available limits.'; answer.classList.add('no-data'); return;
         }
-        if(!matches.length) { medianNode.textContent='—'; answer.textContent='No sales match these filters. Try widening one or more selections.'; answer.classList.add('no-data'); return; }
+        if(!matches.length) {
+          medianNode.textContent='—';
+          const selectedLocation=mapLocations.find(location=>location.label===values.city);
+          const campusConflict=values.city!=='all'&&values.campus!=='all'&&selectedLocation&&!selectedLocation.rows.some(row=>row.university===values.campus);
+          answer.textContent=campusConflict?'The selected city is outside the selected campus area. Choose a different campus or city; map locations remain selectable.':'No sales match these filters. Try widening one or more selections.';
+          answer.classList.add('no-data'); return;
+        }
         const overallMedian=median(matches.map(row=>row.price)); medianNode.textContent=inputDollars.format(overallMedian); answer.classList.remove('no-data');
         answer.textContent=saleNoun(matches.length)+' match these filters; the median sale price is '+inputDollars.format(overallMedian)+'.';
-        const groups=new Map(); for(const row of matches) { if(!groups.has(row.cityLabel)) groups.set(row.cityLabel,[]); groups.get(row.cityLabel).push(row.price); }
-        const cities=[...groups].map(([label,prices])=>({label,prices,median:median(prices)})).sort((a,b)=>b.median-a.median||a.label.localeCompare(b.label,'en-US'));
-        const max=Math.max(...cities.map(city=>city.median));
-        for(const city of cities) {
+        const chartCities=[...cities].sort((a,b)=>b.medianPrice-a.medianPrice||a.label.localeCompare(b.label,'en-US'));
+        const max=Math.max(...chartCities.map(city=>city.medianPrice));
+        for(const city of chartCities) {
           const li=document.createElement('li'); const label=el('span',city.label,'metric-label');
-          const value=el('span',inputDollars.format(city.median)+' · '+saleNoun(city.prices.length),'metric-value');
+          const value=el('span',inputDollars.format(city.medianPrice)+' · '+saleNoun(city.count),'metric-value');
           const track=document.createElement('span');track.className='metric-track';track.setAttribute('aria-hidden','true');
-          const bar=document.createElement('span');bar.className='metric-bar neutral';bar.style.width=(city.median/max*100)+'%';track.append(bar);
-          li.title=city.label+': median '+inputDollars.format(city.median)+' among '+saleNoun(city.prices.length); li.append(label,value,track);chart.append(li);
+          const bar=document.createElement('span');bar.className='metric-bar neutral';bar.style.width=(city.medianPrice/max*100)+'%';track.append(bar);
+          li.title=city.label+': median '+inputDollars.format(city.medianPrice)+' among '+saleNoun(city.count); li.append(label,value,track);chart.append(li);
         }
       };
       syncDistance();
+      initializeMap();
+      window.addEventListener('college-sales-theme-change',()=>renderExplore());
+      compareLevel.addEventListener('change',fillComparisonLocations);
+      compareNameA.addEventListener('change',renderMarketComparison);compareNameB.addEventListener('change',renderMarketComparison);
+      fillComparisonLocations();
       for(const key of ['campus','city','year','beds','garage']) document.getElementById(ids[key]).addEventListener('change',renderExplore);
       for(const key of ['minPrice','maxPrice']) document.getElementById(ids[key]).addEventListener('input',renderExplore);
       const distanceSlider=document.querySelector('.distance-slider');
@@ -928,6 +1146,7 @@
         const response=await fetch('data/college_town_home_sales.csv'); if(!response.ok) throw new Error('CSV request failed ('+response.status+')');
         const data=summarize(parseCsv(await response.text()));
         render(data); document.getElementById('results').hidden=false; status.hidden=true;
+        if(exploreMap) requestAnimationFrame(()=>{exploreMap.invalidateSize();if(exploreMapBounds) exploreMap.fitBounds(exploreMapBounds,{padding:[24,24],maxZoom:5});});
       } catch(error) { console.error(error); status.textContent='The sales data could not be loaded. Refresh the page to try again.'; }
     }
     loadReport();
