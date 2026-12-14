@@ -63,6 +63,7 @@
     .answer { margin:.75rem 0 1.2rem; color:var(--answer); max-width:80ch; }
     .answer strong { color:var(--ink); }
     .subtitle { color:var(--muted); font-size:.85rem; }
+    .chart-title { margin:1rem 0 .2rem; font-size:1.18rem; }
     .chart { list-style:none; padding:0; margin:1rem 0 0; }
     .chart li { display:grid; grid-template-columns:minmax(8.8rem,10.5rem) minmax(4rem,1fr) minmax(6.5rem,8rem); align-items:center; gap:.8rem; min-height:2.65rem; border-bottom:1px solid var(--line); font-size:.88rem; }
     .chart li:last-child { border-bottom:0; }
@@ -121,15 +122,29 @@
     .rank-change { color:var(--accent); font-weight:750; }
     .table-note { margin-top:.8rem; color:var(--muted); font-size:.82rem; }
     .prose-panel { padding:var(--panel-padding); }
-    .approved-prose { max-width:76ch; line-height:1.72; }
-    .approved-prose h3 { margin:0 0 .7rem; font-size:clamp(1.25rem,2.4vw,1.55rem); }
-    .approved-prose h3:not(:first-child) { margin-top:1.9rem; }
-    .approved-prose h3+p { margin-top:.25rem; }
-    .approved-prose p+p { margin-top:.9rem; }
-    .approved-prose ul { margin:.65rem 0 0; padding-left:1.35rem; }
-    .approved-prose li+li { margin-top:.45rem; }
-    .approved-prose a { color:var(--link); text-underline-offset:.18em; }
+    .insight-article { display:grid; grid-template-columns:minmax(0,1.85fr) minmax(16rem,.9fr); align-items:start; gap:clamp(1.25rem,3vw,2.5rem); }
+    .insight-copy { max-width:76ch; line-height:1.72; }
+    .insight-copy h3 { margin:0 0 .7rem; font-size:clamp(1.25rem,2.4vw,1.55rem); }
+    .insight-copy p+p { margin-top:.9rem; }
+    .insight-copy a,.method-card a { color:var(--link); text-underline-offset:.18em; }
     .insight-article+.insight-article { margin-top:clamp(2rem,5vw,3rem); padding-top:clamp(1.5rem,4vw,2.35rem); border-top:1px solid var(--line); }
+    .insight-summary { align-self:start; padding:1.15rem; border:1px solid var(--line); border-top:3px solid var(--gold); border-radius:.7rem; background:var(--surface-soft); }
+    .insight-summary h4 { margin:0 0 .8rem; color:var(--ink); font-size:.88rem; font-weight:750; letter-spacing:.04em; text-transform:uppercase; }
+    .summary-metrics { display:grid; gap:.2rem; margin:0; }
+    .summary-metrics div { padding:.7rem 0; border-top:1px solid var(--line); }
+    .summary-metrics dt,.summary-metrics small { color:var(--muted); font-size:.78rem; }
+    .summary-metrics dd { margin:.08rem 0; color:var(--ink); font-size:clamp(1.4rem,2.4vw,1.8rem); font-weight:750; font-variant-numeric:tabular-nums; letter-spacing:-.035em; }
+    .workflow-list { display:grid; gap:.15rem; margin:0; padding:0; list-style:none; }
+    .workflow-list li { display:grid; grid-template-columns:2.2rem 1fr; align-items:center; gap:.65rem; min-height:3.15rem; border-top:1px solid var(--line); }
+    .workflow-list li span { display:grid; place-items:center; width:1.8rem; height:1.8rem; border-radius:50%; background:var(--hero); color:#fffaf1; font-size:.72rem; font-weight:750; font-variant-numeric:tabular-nums; }
+    .workflow-list li strong { font-size:.9rem; }
+    .method-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:stretch; gap:.85rem; }
+    .method-card { min-width:0; padding:1.1rem 1.2rem; border:1px solid var(--line); border-radius:.7rem; background:var(--surface-soft); }
+    .method-card h3 { margin:0 0 .55rem; font-size:1.25rem; }
+    .method-card p,.method-card li { max-width:62ch; font-size:.92rem; line-height:1.65; }
+    .method-card p+p { margin-top:.65rem; }
+    .method-card ul { margin:.3rem 0 0; padding-left:1.2rem; }
+    .method-card li+li { margin-top:.4rem; }
     .p1-table-wrap { margin-top:1.25rem; overflow:visible; }
     .p1-table { width:100%; table-layout:fixed; }
     .p1-table th,.p1-table td { white-space:normal; overflow-wrap:anywhere; }
@@ -141,13 +156,21 @@
     .control { display:grid; align-content:start; gap:.35rem; color:var(--muted); font-size:.84rem; font-weight:650; }
     .control input,.control select { width:100%; min-height:2.65rem; padding:.5rem .65rem; border:1px solid var(--line); border-radius:.45rem; background:var(--surface); color:var(--ink); font:inherit; font-size:.95rem; font-weight:500; }
     .control input:focus-visible,.control select:focus-visible { outline:3px solid var(--gold); outline-offset:2px; }
+    .control.filter-active { color:var(--ink); }
+    .control.filter-active > input,.control.filter-active > select,.distance-control.filter-active .distance-inputs input { border-color:var(--positive); box-shadow:inset 3px 0 0 var(--positive); }
+    .control input[aria-invalid="true"] { border-color:var(--negative); box-shadow:inset 3px 0 0 var(--negative); }
     .interactive-answer { min-height:1.5em; margin:.6rem 0 1rem; color:var(--answer); }
     .interactive-answer strong { color:var(--ink); }
     .interactive-answer.no-data { padding:.75rem 1rem; border-left:3px solid var(--gold); background:var(--surface-soft); color:var(--note); }
+    .interactive-answer.invalid-input { border-left-color:var(--negative); }
+    .metric-chart li:hover { background:var(--surface-soft); }
+    .metric-chart li.highlight:hover { background:var(--winner); }
     .explore-actions { display:flex; flex-wrap:wrap; gap:.6rem; margin:.25rem 0 1rem; }
     .action-button { min-height:2.55rem; padding:.45rem .8rem; border:1px solid var(--line); border-radius:.45rem; background:var(--surface-soft); color:var(--ink); font:inherit; font-size:.88rem; font-weight:650; cursor:pointer; }
     .action-button:hover { border-color:var(--accent); }
     .action-button:focus-visible { outline:3px solid var(--gold); outline-offset:2px; }
+    #explore-action-status:not(:empty) { margin:.35rem 0 .65rem; padding:.45rem .7rem; border-left:3px solid var(--positive); background:var(--surface-soft); color:var(--positive); font-size:.83rem; }
+    #explore-action-status[data-state="warning"] { border-color:var(--negative); color:var(--negative); }
     .explore-controls { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:1rem; margin:1.1rem 0 1.35rem; }
     .distance-control { grid-column:1/-1; }
     .distance-inputs { display:grid; grid-template-columns:1fr 1fr; gap:.8rem; }
@@ -170,6 +193,7 @@
     .explore-subhead { margin:1.5rem 0 .35rem; font-size:1.15rem; }
     #explore-map { width:100%; height:26rem; margin-top:.75rem; border:1px solid var(--line); border-radius:.55rem; background:var(--surface-soft); z-index:0; }
     .leaflet-container { color:var(--ink); font:inherit; }
+    .leaflet-container .leaflet-interactive:focus-visible { filter:drop-shadow(0 0 3px var(--gold)); outline:none; }
     .leaflet-popup-content-wrapper,.leaflet-popup-tip { background:var(--surface); color:var(--ink); }
     :root[data-theme="dark"] .leaflet-bar a { background-color:var(--surface); color:var(--ink); border-color:var(--line); }
     :root[data-theme="dark"] .leaflet-control-attribution { background:var(--surface-soft); color:var(--muted); }
@@ -179,21 +203,23 @@
     .map-attribution a { color:var(--link); }
     .compare-controls { grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr)); }
     .comparison-cards { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.85rem; }
-    .comparison-card { min-width:0; padding:1rem; border:1px solid var(--line); border-radius:.65rem; background:var(--surface-soft); }
-    .comparison-card h3 { margin:0 0 .65rem; font-size:1.08rem; overflow-wrap:anywhere; }
-    .comparison-card dl { display:grid; gap:.45rem; margin:0; }
-    .comparison-card dl div { display:flex; justify-content:space-between; align-items:baseline; gap:.8rem; padding-top:.4rem; border-top:1px solid var(--line); }
+    .comparison-card { min-width:0; height:100%; padding:1rem; border:1px solid var(--line); border-radius:.65rem; background:var(--surface-soft); display:grid; grid-template-rows:3.4rem 1fr; }
+    .comparison-card h3 { display:flex; align-items:end; min-height:0; margin:0 0 .65rem; font-size:1.08rem; overflow-wrap:anywhere; }
+    .comparison-card dl { display:grid; grid-template-rows:repeat(4,minmax(3.7rem,auto)); gap:.15rem; margin:0; }
+    .comparison-card dl div { display:grid; grid-template-columns:minmax(0,1fr) minmax(6rem,auto); align-items:center; gap:.8rem; padding-top:.4rem; border-top:1px solid var(--line); }
     .comparison-card dt { color:var(--muted); font-size:.85rem; }
     .comparison-card dd { margin:0; text-align:right; font-weight:700; font-variant-numeric:tabular-nums; }
     .sort-button { display:inline-flex; align-items:center; gap:.25rem; padding:.25rem .15rem; border:0; background:transparent; color:var(--ink); font:inherit; font-weight:700; text-align:inherit; cursor:pointer; }
     .sort-button:focus-visible { outline:3px solid var(--gold); outline-offset:2px; border-radius:.2rem; }
-    .sort-button[aria-pressed="true"] { color:var(--link); }
+    .sort-button[aria-pressed="true"] { color:var(--link); text-decoration:underline; text-decoration-color:var(--accent); text-decoration-thickness:2px; text-underline-offset:.3rem; }
     .sort-icon { color:var(--muted); font-size:.9em; }
     .sort-button[aria-pressed="true"] .sort-icon { color:var(--accent); }
+    #explore-results-table th[aria-sort="ascending"],#explore-results-table th[aria-sort="descending"] { background:var(--surface-soft); box-shadow:inset 0 -2px var(--accent); }
     #explore-results-table { table-layout:fixed; }
     #explore-results-table th,#explore-results-table td { white-space:normal; overflow-wrap:anywhere; }
     #explore-results-table th { text-align:left; }
     #explore-results-table td { text-align:right; }
+    #explore-results-table td:first-child { text-align:left; }
     #explore-results-table th:first-child,#explore-results-table td:first-child { padding-left:0; }
     #explore-results-table th:last-child,#explore-results-table td:last-child { padding-right:0; }
     #explore-results-table th:nth-child(1) { width:20%; }
@@ -230,9 +256,11 @@
     .back-to-top:hover { border-color:var(--accent); }
     #overview { scroll-margin-top:calc(var(--nav-height) + .75rem); }
     @media(max-width:64rem) { .explore-controls { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+    @media(max-width:56rem) { .insight-article { grid-template-columns:1fr; } }
     @media(max-width:64rem) { .site-nav-inner::after { position:absolute; top:0; right:0; bottom:0; width:1.1rem; background:linear-gradient(90deg,transparent,var(--surface)); content:""; pointer-events:none; } }
     @media(max-width:38rem) { .overview { grid-template-columns:1fr 1fr; } .overview div:last-child { grid-column:1/-1; } .chart li { grid-template-columns:minmax(7rem,8rem) minmax(2.5rem,1fr) 6.3rem; gap:.45rem; font-size:.8rem; } }
     @media(max-width:38rem) { .explore-controls { grid-template-columns:1fr; gap:.85rem; } .site-nav a { padding:.45rem .58rem; font-size:.78rem; } .section { margin:2rem 0; } .back-to-top { width:2.7rem; height:2.7rem; justify-content:center; padding:0; border-radius:50%; font-size:0; } .back-to-top span { font-size:1.2rem; } }
+    @media(max-width:38rem) { .method-grid { grid-template-columns:1fr; } .comparison-card { grid-template-rows:auto 1fr; } .comparison-card h3 { min-height:2.2rem; } }
     @media(prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } }
     @media(max-width:38rem) { .interactive-controls { grid-template-columns:1fr; } .monthly-chart,.histogram-chart { min-width:620px; } }
     @media(max-width:38rem) { .explore-metrics,.distance-inputs { grid-template-columns:1fr; } .explore-chart .metric-chart li { grid-template-columns:minmax(6.5rem,1fr) auto; } .explore-chart .metric-chart .metric-track { grid-column:1/-1; grid-row:2; } .explore-chart .metric-chart .metric-value { grid-column:2; grid-row:1; } }
@@ -282,7 +310,8 @@
         <div class="section-head"><div><span class="qtag">Q2</span><h2 id="q2-heading">Where does the mean sit furthest above the median?</h2></div></div>
         <div class="panel">
           <p class="answer" id="q2-answer"></p>
-          <p class="subtitle">Mean and median use all recorded sale prices, with no price rule.</p>
+          <h3 class="chart-title">Mean and median sale prices by city</h3>
+          <p class="subtitle">Sale prices in USD · all recorded sale prices · no price rule</p>
           <div class="legend" aria-label="Chart legend"><span><i class="swatch mean" aria-hidden="true"></i>Mean</span><span><i class="swatch" aria-hidden="true"></i>Median</span></div>
           <div class="compare-chart" id="q2-chart" role="list" aria-label="Q2 mean and median sale prices by city"></div>
           <div class="table-wrap"><table aria-label="Q2 mean, median, and percentage gap by city">
@@ -418,7 +447,9 @@
             <dl class="explore-metric"><dt>Median sale price</dt><dd id="explore-median">—</dd></dl>
           </div>
           <p class="interactive-answer" id="explore-answer" aria-live="polite"></p>
-          <div class="explore-chart"><ol class="metric-chart" id="explore-city-chart" aria-label="Median sale price by city for filtered sales"></ol></div>
+          <h3 class="explore-subhead" id="explore-city-chart-title">Median sale price by city</h3>
+          <p class="subtitle">Median sale price in USD · sales matching the active Explore filters</p>
+          <div class="explore-chart"><ol class="metric-chart" id="explore-city-chart" aria-labelledby="explore-city-chart-title"></ol></div>
           <h3 class="explore-subhead">City results for the current filters</h3>
           <p class="subtitle">Select a column heading to sort. Blank days-on-market or distance values are shown as a dash and sort last.</p>
           <div id="explore-table-wrap">
@@ -456,58 +487,79 @@
       <section class="section" aria-labelledby="insights-heading" id="insights">
         <div class="section-head"><div><span class="qtag">Insights</span><h2 id="insights-heading">Insights</h2></div></div>
         <div class="panel prose-panel">
-          <article class="approved-prose insight-article" aria-labelledby="p1-heading">
-            <h3 id="p1-heading">P1. Data Quality: The Impact of Extreme Sale Prices</h3>
-            <p>One data quality issue that stood out to me was the presence of unusually high and low sale prices. For example, the highest recorded sale price in Athens, GA, was $81,510,000, which seemed unusually high for a residential property in a college town.</p>
-            <p>Following the project’s price rule, I used sales between $10,000 and $5,000,000, inclusive, for most of my analysis. This reduced the dataset from 35,442 to 35,371 records, excluding only 71 sales. Although these records represented approximately 0.2% of the dataset, their impact on some results was noticeable.</p>
-            <p>In Athens, the mean sale price decreased from approximately $491,377 to $455,639 after applying the price rule, while the median remained unchanged at $370,000. Athens also dropped from ninth to eleventh in the ranking of cities by mean sale price.</p>
-            <p>What surprised me was how a relatively small number of records could change the ranking of an entire housing market. This comparison helped me understand why the median is often more useful when describing a typical home sale. However, I would not assume that every excluded transaction was incorrect, since some may represent genuine luxury properties. I learned that data cleaning involves making decisions about which records are appropriate for a particular analysis and being transparent about how those decisions affect the results.</p>
-            <div class="p1-table-wrap">
-              <table class="p1-table" id="p1-athens-table" aria-label="Athens, Georgia before-and-after price filtering comparison">
-                <caption class="table-note">Athens, GA: all recorded prices compared with the valid-price range ($10,000–$5,000,000, inclusive)</caption>
-                <thead><tr><th scope="col">Metric</th><th scope="col">Before filtering</th><th scope="col">After filtering</th></tr></thead>
-                <tbody id="p1-athens-rows"></tbody>
-              </table>
+          <article class="insight-article" aria-labelledby="p1-heading">
+            <div class="insight-copy">
+              <h3 id="p1-heading">P1. Data Quality: The Impact of Extreme Sale Prices</h3>
+              <p>One data quality issue that stood out to me was the presence of unusually high and low sale prices. For example, the highest recorded sale price in Athens, GA, was $81,510,000, which seemed unusually high for a residential property in a college town.</p>
+              <p>Following the project’s price rule, I used sales between $10,000 and $5,000,000, inclusive, for most of my analysis. This reduced the dataset from 35,442 to 35,371 records, excluding only 71 sales. Although these records represented approximately 0.2% of the dataset, their impact on some results was noticeable.</p>
+              <p>In Athens, the mean sale price decreased from approximately $491,377 to $455,639 after applying the price rule, while the median remained unchanged at $370,000. Athens also dropped from ninth to eleventh in the ranking of cities by mean sale price.</p>
+              <p>What surprised me was how a relatively small number of records could change the ranking of an entire housing market. This comparison helped me understand why the median is often more useful when describing a typical home sale. However, I would not assume that every excluded transaction was incorrect, since some may represent genuine luxury properties. I learned that data cleaning involves making decisions about which records are appropriate for a particular analysis and being transparent about how those decisions affect the results.</p>
+              <div class="p1-table-wrap">
+                <table class="p1-table" id="p1-athens-table" aria-label="Athens, Georgia before-and-after price filtering comparison">
+                  <caption class="table-note">Athens, GA: all recorded prices compared with the valid-price range ($10,000–$5,000,000, inclusive)</caption>
+                  <thead><tr><th scope="col">Metric</th><th scope="col">Before filtering</th><th scope="col">After filtering</th></tr></thead>
+                  <tbody id="p1-athens-rows"></tbody>
+                </table>
+              </div>
             </div>
+            <aside class="insight-summary" aria-labelledby="p1-summary-title">
+              <h4 id="p1-summary-title">P1 at a glance</h4>
+              <dl class="summary-metrics">
+                <div><dt>Records excluded</dt><dd id="p1-excluded-share">—</dd><small id="p1-excluded-count"></small></div>
+                <div><dt>Athens mean decrease</dt><dd id="p1-mean-decrease">—</dd><small>After applying the valid-price rule</small></div>
+                <div><dt>Mean-price rank</dt><dd id="p1-rank-change">—</dd><small>All prices → valid prices</small></div>
+              </dl>
+            </aside>
           </article>
-          <article class="approved-prose insight-article" aria-labelledby="p2-heading">
-            <h3 id="p2-heading">P2. Working with a Coding Agent</h3>
-            <p>In previous assignments, I used SQL and Jupyter notebooks to filter data, calculate statistics, and examine results step by step. Working with a coding agent was quite different. Instead of writing every query or function myself, I spent more time defining requirements, reviewing the generated code, testing results, and deciding how users should interact with the website.</p>
-            <p>One major advantage was the speed of development. Features such as an interactive map, synchronized distance sliders, and shareable filters would have taken me much longer to build independently. With Codex, I could focus more on what information visitors needed and how to present it.</p>
-            <p>However, I also learned that a working website does not necessarily mean the analysis is correct. For Q5, I discovered during code review that the agent had forgotten to apply the valid-price rule when calculating days on market. After correcting the condition, the number of eligible records decreased from 28,042 to 28,028, but the median results remained unchanged. If I had only checked the final answers, I might never have noticed the mistake.</p>
-            <p>For exploratory analysis, I still appreciate notebooks because they make it easier to inspect intermediate results. For building an interactive website, however, I prefer working with a coding agent. Ideally, I would combine both approaches: use notebooks or SQL to independently verify important calculations and use a coding agent to turn the analysis into an accessible product. This project taught me that using AI changes how I contribute to the development process, but it does not remove my responsibility for the final results.</p>
+          <article class="insight-article" aria-labelledby="p2-heading">
+            <div class="insight-copy">
+              <h3 id="p2-heading">P2. Working with a Coding Agent</h3>
+              <p>In previous assignments, I used SQL and Jupyter notebooks to filter data, calculate statistics, and examine results step by step. Working with a coding agent was quite different. Instead of writing every query or function myself, I spent more time defining requirements, reviewing the generated code, testing results, and deciding how users should interact with the website.</p>
+              <p>One major advantage was the speed of development. Features such as an interactive map, synchronized distance sliders, and shareable filters would have taken me much longer to build independently. With Codex, I could focus more on what information visitors needed and how to present it.</p>
+              <p>However, I also learned that a working website does not necessarily mean the analysis is correct. For Q5, I discovered during code review that the agent had forgotten to apply the valid-price rule when calculating days on market. After correcting the condition, the number of eligible records decreased from 28,042 to 28,028, but the median results remained unchanged. If I had only checked the final answers, I might never have noticed the mistake.</p>
+              <p>For exploratory analysis, I still appreciate notebooks because they make it easier to inspect intermediate results. For building an interactive website, however, I prefer working with a coding agent. Ideally, I would combine both approaches: use notebooks or SQL to independently verify important calculations and use a coding agent to turn the analysis into an accessible product. This project taught me that using AI changes how I contribute to the development process, but it does not remove my responsibility for the final results.</p>
+            </div>
+            <aside class="insight-summary workflow-summary" aria-labelledby="workflow-title">
+              <h4 id="workflow-title">Development workflow</h4>
+              <ol class="workflow-list">
+                <li><span>01</span><strong>Define requirements</strong></li>
+                <li><span>02</span><strong>Review code</strong></li>
+                <li><span>03</span><strong>Verify results</strong></li>
+                <li><span>04</span><strong>Test and refine</strong></li>
+              </ol>
+            </aside>
           </article>
         </div>
       </section>
       <section class="section" aria-labelledby="methods-heading" id="data-methods">
         <div class="section-head"><div><span class="qtag">Methods</span><h2 id="methods-heading">Data and Methods</h2></div></div>
         <div class="panel prose-panel">
-          <div class="approved-prose methods-copy">
-            <h3>Data Source</h3>
-            <p>This report uses the College-Town Home Sales dataset (Version 1.0, 2026), provided by the University of Illinois-Deloitte Foundation Center for Business Emerging Technologies. The dataset contains 35,442 recorded home sales across 18 cities and 11 campus areas.</p>
-            <p>Source files: <a href="data/college_town_home_sales.csv">Download the original CSV</a> · <a href="docs/data_description_sheet.md">Read the data description sheet</a>.</p>
-
-            <h3>Price Scope</h3>
-            <p>Most analyses include sale prices between $10,000 and $5,000,000, inclusive, resulting in 35,371 eligible records. Q2 uses all recorded prices, Q3 compares results before and after applying the price rule, and Q9 uses all records with a sale date.</p>
-
-            <h3>Geographic Grouping</h3>
-            <p>Cities are identified by city and state, while campus areas are defined by the university field. Map markers are positioned using the median latitude and longitude of recorded sales in each city.</p>
-
-            <h3>Calculation Methods</h3>
-            <ul>
-              <li>Median values are used unless a question specifically requires the mean.</li>
-              <li>Days on market is calculated as contract_date minus list_date, measured in days.</li>
-              <li>Sale years and months are derived from sale_date.</li>
-              <li>Property tax burden is calculated by dividing total annual property tax by total sale price, using the same eligible records for both totals. Annual property taxes must be greater than zero and less than 10% of the sale price.</li>
-              <li>All tied results are reported.</li>
-            </ul>
-
-            <h3>Missing Values and Data Quality</h3>
-            <p>Missing values are not treated as zero. Records without the required dates or distance measurements are excluded from the corresponding calculations. Missing garage information is classified as Unknown rather than No. Sales sharing the same street address are retained because listing_id identifies individual records.</p>
-
-            <h3>Interactive Analysis</h3>
-            <p>Q1–Q6 use the full dataset under their respective analysis rules. Q7–Q10 respond to their own interactive controls. The Explore section applies multiple filters together, while Compare Two Markets uses independent location selections. All analytical results are calculated directly from the original CSV.</p>
-
+          <div class="method-grid">
+            <article class="method-card"><h3>Data Source</h3>
+              <p>This report uses the College-Town Home Sales dataset (Version 1.0, 2026), provided by the University of Illinois-Deloitte Foundation Center for Business Emerging Technologies. The dataset contains 35,442 recorded home sales across 18 cities and 11 campus areas.</p>
+              <p>Source files: <a href="data/college_town_home_sales.csv">Download the original CSV</a> · <a href="docs/data_description_sheet.md">Read the data description sheet</a>.</p>
+            </article>
+            <article class="method-card"><h3>Price Scope</h3>
+              <p>Most analyses include sale prices between $10,000 and $5,000,000, inclusive, resulting in 35,371 eligible records. Q2 uses all recorded prices, Q3 compares results before and after applying the price rule, and Q9 uses all records with a sale date.</p>
+            </article>
+            <article class="method-card"><h3>Geographic Grouping</h3>
+              <p>Cities are identified by city and state, while campus areas are defined by the university field. Map markers are positioned using the median latitude and longitude of recorded sales in each city.</p>
+            </article>
+            <article class="method-card"><h3>Calculation Methods</h3>
+              <ul>
+                <li>Median values are used unless a question specifically requires the mean.</li>
+                <li>Days on market is calculated as contract_date minus list_date, measured in days.</li>
+                <li>Sale years and months are derived from sale_date.</li>
+                <li>Property tax burden is calculated by dividing total annual property tax by total sale price, using the same eligible records for both totals. Annual property taxes must be greater than zero and less than 10% of the sale price.</li>
+                <li>All tied results are reported.</li>
+              </ul>
+            </article>
+            <article class="method-card"><h3>Missing Values and Data Quality</h3>
+              <p>Missing values are not treated as zero. Records without the required dates or distance measurements are excluded from the corresponding calculations. Missing garage information is classified as Unknown rather than No. Sales sharing the same street address are retained because listing_id identifies individual records.</p>
+            </article>
+            <article class="method-card"><h3>Interactive Analysis</h3>
+              <p>Q1–Q6 use the full dataset under their respective analysis rules. Q7–Q10 respond to their own interactive controls. The Explore section applies multiple filters together, while Compare Two Markets uses independent location selections. All analytical results are calculated directly from the original CSV.</p>
+            </article>
           </div>
         </div>
       </section>
@@ -541,8 +593,9 @@
     const minimumPrice = 10000;
     const maximumPrice = 5000000;
     const dollars = new Intl.NumberFormat('en-US', { style:'currency', currency:'USD', maximumFractionDigits:0 });
-    const inputDollars = new Intl.NumberFormat('en-US', { style:'currency', currency:'USD', maximumFractionDigits:2 });
-    const preciseDollars = new Intl.NumberFormat('en-US', { style:'currency', currency:'USD', minimumFractionDigits:2, maximumFractionDigits:2 });
+    const currencyWhole = new Intl.NumberFormat('en-US', { style:'currency', currency:'USD', maximumFractionDigits:0 });
+    const currencyCents = new Intl.NumberFormat('en-US', { style:'currency', currency:'USD', minimumFractionDigits:2, maximumFractionDigits:2 });
+    const formatCurrency = value => Math.round(Math.abs(value)*100)%100===0?currencyWhole.format(value):currencyCents.format(value);
     const integer = new Intl.NumberFormat('en-US');
     const percent = new Intl.NumberFormat('en-US', { style:'percent', minimumFractionDigits:1, maximumFractionDigits:1 });
     const precisePercent = new Intl.NumberFormat('en-US', { style:'percent', minimumFractionDigits:2, maximumFractionDigits:2 });
@@ -641,7 +694,7 @@
         const item=document.createElement('li'); if(city.label===winner) item.classList.add('winner');
         const bar=el('span','','bar'); bar.style.width=(city[metric]/max*100)+'%';
         const track=el('span','','track'); track.setAttribute('aria-hidden','true'); track.append(bar);
-        item.append(el('span',city.label,'city-label'),track,el('span',dollars.format(city[metric]),'number')); target.append(item);
+        item.append(el('span',city.label,'city-label'),track,el('span',formatCurrency(city[metric]),'number')); target.append(item);
       }
     }
     function renderComparison(cities, winner) {
@@ -649,7 +702,7 @@
       for(const city of [...cities].sort((a,b)=>b.gap-a.gap || a.label.localeCompare(b.label,'en-US'))) {
         const row=document.createElement('div'); row.className='compare-row'+(city.label===winner?' winner':''); row.setAttribute('role','listitem');
         row.append(el('span',city.label,'city-label'));
-        const pair=document.createElement('span'); pair.className='bar-pair'; pair.setAttribute('aria-label',city.label+': mean '+dollars.format(city.mean)+', median '+dollars.format(city.median));
+        const pair=document.createElement('span'); pair.className='bar-pair'; pair.setAttribute('aria-label',city.label+': mean '+formatCurrency(city.mean)+', median '+formatCurrency(city.median));
         for(const [value,kind] of [[city.mean,'mean'],[city.median,'median']]) {
           const track=el('span','','compare-track'); track.setAttribute('aria-hidden','true');
           const bar=el('span','','compare-bar '+kind); bar.style.width=(value/max*100)+'%'; track.append(bar); pair.append(track);
@@ -697,7 +750,7 @@
         const name=el('th',city.label); name.scope='row';
         const change=city.rankChange===0?'No change':(city.rankChange>0?'Up '+city.rankChange:'Down '+Math.abs(city.rankChange));
         const changeCell=el('td',change,city.rankChange===0?'':'rank-change');
-        row.append(name,el('td',preciseDollars.format(city.allMean)),el('td',String(city.allRank)),el('td',preciseDollars.format(city.validMean)),el('td',String(city.validRank)),changeCell);
+        row.append(name,el('td',formatCurrency(city.allMean)),el('td',String(city.allRank)),el('td',formatCurrency(city.validMean)),el('td',String(city.validRank)),changeCell);
         body.append(row);
       }
     }
@@ -723,7 +776,7 @@
       const chart=document.getElementById('q4-chart'), maxMagnitude=Math.max(...campuses.map(area=>Math.abs(area.change)));
       for(const area of [...campuses].sort((a,b)=>b.change-a.change||a.label.localeCompare(b.label,'en-US'))) {
         const isMax=area.change===maxChange;
-        metricRow(chart,area.label,precisePercent.format(area.change),area.change/maxMagnitude,{highlight:isMax,diverging:true,title:area.label+': 2024 median '+preciseDollars.format(area.median2024)+'; 2025 median '+preciseDollars.format(area.median2025)+'; change '+precisePercent.format(area.change)});
+        metricRow(chart,area.label,precisePercent.format(area.change),area.change/maxMagnitude,{highlight:isMax,diverging:true,title:area.label+': 2024 median '+formatCurrency(area.median2024)+'; 2025 median '+formatCurrency(area.median2025)+'; change '+precisePercent.format(area.change)});
       }
     }
     function renderQ5(campuses) {
@@ -743,7 +796,7 @@
       document.getElementById('q6-answer').textContent='Highest: '+joinNames(highAreas.map(area=>area.label))+' at '+precisePercent.format(highest)+'. Lowest: '+joinNames(lowAreas.map(area=>area.label))+' at '+precisePercent.format(lowest)+'.';
       const chart=document.getElementById('q6-chart');
       for(const area of [...campuses].sort((a,b)=>b.burden-a.burden||a.label.localeCompare(b.label,'en-US'))) {
-        const title=area.label+': '+precisePercent.format(area.burden)+' across '+integer.format(area.count)+' eligible sales; tax total '+preciseDollars.format(area.taxTotal)+'; sale-price total '+preciseDollars.format(area.saleTotal);
+        const title=area.label+': '+precisePercent.format(area.burden)+' across '+integer.format(area.count)+' eligible sales; tax total '+formatCurrency(area.taxTotal)+'; sale-price total '+formatCurrency(area.saleTotal);
         metricRow(chart,area.label,precisePercent.format(area.burden),area.burden/highest,{highlight:area.burden===highest||area.burden===lowest,title});
       }
       document.getElementById('q6-note').textContent='Across all campus areas, '+integer.format(totalRows)+' sales meet the shared rule: valid sale price and annual tax greater than zero but less than 10% of sale price. Each campus-area rate uses the same eligible rows in both totals.';
@@ -792,13 +845,13 @@
       const observed=cities.filter(city=>city.median!==null);
       if(!observed.length) return showInteractiveEmpty('q7-answer','q7-chart','No valid-price sales have exactly '+bedroomPhrase(beds)+'.');
       const lowest=Math.min(...observed.map(city=>city.median)),winners=observed.filter(city=>city.median===lowest);
-      const answer=winners.map(city=>city.label+' ('+dollars.format(lowest)+', '+saleNoun(city.count)+')').join('; ');
+      const answer=winners.map(city=>city.label+' ('+formatCurrency(lowest)+', '+saleNoun(city.count)+')').join('; ');
       showInteractiveAnswer('q7-answer','q7-chart','Lowest median for '+bedroomPhrase(beds)+': '+answer+'.');
       const chart=document.getElementById('q7-chart'); chart.replaceChildren();
       const max=Math.max(...observed.map(city=>city.median));
       for(const city of cities.sort(compareNullableMedians)) {
         const hasData=city.median!==null;
-        const row=metricRow(chart,city.label,hasData?dollars.format(city.median)+' · '+saleNoun(city.count):'No median · 0 sales',hasData?city.median/max:0,{highlight:hasData&&city.median===lowest,title:hasData?city.label+': '+bedroomPhrase(beds)+'; median '+dollars.format(city.median)+' from '+saleNoun(city.count)+' with valid prices':city.label+': no valid-price sales with exactly '+bedroomPhrase(beds)});
+        const row=metricRow(chart,city.label,hasData?formatCurrency(city.median)+' · '+saleNoun(city.count):'No median · 0 sales',hasData?city.median/max:0,{highlight:hasData&&city.median===lowest,title:hasData?city.label+': '+bedroomPhrase(beds)+'; median '+formatCurrency(city.median)+' from '+saleNoun(city.count)+' with valid prices':city.label+': no valid-price sales with exactly '+bedroomPhrase(beds)});
         if(!hasData) row.classList.add('no-data-row');
       }
     }
@@ -823,7 +876,7 @@
       }
       const shortest=Math.min(...observed.map(city=>city.median)),winners=observed.filter(city=>city.median===shortest);
       const answer=winners.map(city=>city.label+' ('+shortest+' days, '+saleNoun(city.count)+')').join('; ');
-      showInteractiveAnswer('q8-answer','q8-chart','Shortest median days on market from '+inputDollars.format(min)+' to '+inputDollars.format(max)+': '+answer+'.');
+      showInteractiveAnswer('q8-answer','q8-chart','Shortest median days on market from '+formatCurrency(min)+' to '+formatCurrency(max)+': '+answer+'.');
       renderQ8Rows(cities,shortest,Math.max(...observed.map(city=>city.median)));
     }
     function renderQ8Rows(cities,shortest,maxDays) {
@@ -923,7 +976,7 @@
       if(!distances.length) return noQ10(integer.format(qualifying.length)+' sales meet the selected conditions, but all have missing miles_to_campus values; no distance median can be calculated.');
       const medianMiles=median(distances);
       const answer=document.getElementById('q10-answer'); answer.classList.remove('no-data');
-      answer.textContent=campus+' with a maximum budget of '+inputDollars.format(budget)+' and at least '+bedroomPhrase(minBeds)+': median distance '+medianMiles.toFixed(2)+' miles from '+integer.format(distances.length)+' distance '+(distances.length===1?'value':'values')+'. '+saleNoun(qualifying.length)+' qualify; '+integer.format(missingDistances)+' '+(missingDistances===1?'sale has':'sales have')+' missing miles_to_campus.';
+      answer.textContent=campus+' with a maximum budget of '+formatCurrency(budget)+' and at least '+bedroomPhrase(minBeds)+': median distance '+medianMiles.toFixed(2)+' miles from '+integer.format(distances.length)+' distance '+(distances.length===1?'value':'values')+'. '+saleNoun(qualifying.length)+' qualify; '+integer.format(missingDistances)+' '+(missingDistances===1?'sale has':'sales have')+' missing miles_to_campus.';
       const svg=document.getElementById('q10-chart'); svg.removeAttribute('hidden'); renderQ10Svg(svg,distances,medianMiles,campus);
     }
     function noQ10(message) {
@@ -1060,7 +1113,7 @@
         }
         for(const city of sorted) {
           const row=document.createElement('tr');
-          const values=[city.label,saleNoun(city.count),inputDollars.format(city.medianPrice),inputDollars.format(city.meanPrice),city.days===null?'—':preciseNumber.format(city.days)+' days',city.miles===null?'—':city.miles.toFixed(2)+' mi'];
+          const values=[city.label,saleNoun(city.count),formatCurrency(city.medianPrice),formatCurrency(city.meanPrice),city.days===null?'—':preciseNumber.format(city.days)+' days',city.miles===null?'—':city.miles.toFixed(2)+' mi'];
           values.forEach((value,index)=>{const cell=document.createElement('td');cell.textContent=value;cell.dataset.label=['City','Sales','Median price','Mean price','Median days on market','Median miles'][index];row.append(cell);});
           tableBody.append(row);
         }
@@ -1071,7 +1124,7 @@
         box.append(el('strong',location.label));
         const stats=cityStats.get(location.label);
         box.append(el('span','Matching sales: '+integer.format(stats?.count||0)));
-        box.append(el('span','Median sale price: '+(stats?inputDollars.format(stats.medianPrice):'No median')));
+        box.append(el('span','Median sale price: '+(stats?formatCurrency(stats.medianPrice):'No median')));
         if(selectedCampus!=='all'&&!location.rows.some(row=>row.university===selectedCampus)) box.append(el('span','This city is outside the selected campus area.'));
         return box;
       };
@@ -1080,8 +1133,8 @@
           const marker=mapMarkers.get(location.label);if(!marker) continue;
           marker.setPopupContent(popupContent(location,cityStats,values.campus));
           const selected=values.city===location.label;
-          marker.setStyle({color:selected?'#fff':getComputedStyle(document.documentElement).getPropertyValue('--surface').trim(),fillColor:getComputedStyle(document.documentElement).getPropertyValue(selected?'--accent':'--bar').trim(),weight:selected?3:2,fillOpacity:.9});
-          marker.setRadius(selected?10:8);
+          marker.setStyle({color:getComputedStyle(document.documentElement).getPropertyValue(selected?'--gold':'--surface').trim(),fillColor:getComputedStyle(document.documentElement).getPropertyValue(selected?'--accent':'--bar').trim(),weight:selected?4:2,fillOpacity:selected?1:.9});
+          marker.setRadius(selected?11:8);
         }
       };
       const initializeMap=()=>{
@@ -1111,7 +1164,7 @@
           const miles=sales.map(row=>row.miles).filter(value=>value!==null);
           document.getElementById('compare-title-'+suffix).textContent=label||'Choose a market';
           document.getElementById('compare-count-'+suffix).textContent=integer.format(sales.length);
-          document.getElementById('compare-price-'+suffix).textContent=sales.length?inputDollars.format(median(sales.map(row=>row.price))):'— (no eligible sales)';
+          document.getElementById('compare-price-'+suffix).textContent=sales.length?formatCurrency(median(sales.map(row=>row.price))):'— (no eligible sales)';
           document.getElementById('compare-days-'+suffix).textContent=days.length?preciseNumber.format(median(days))+' days ('+integer.format(days.length)+' with both dates)':'— (no sales with both dates)';
           document.getElementById('compare-miles-'+suffix).textContent=miles.length?preciseNumber.format(median(miles))+' mi ('+integer.format(miles.length)+' with a distance)':'— (no recorded distances)';
         });
@@ -1133,7 +1186,20 @@
         const values=getValues();
         writeUrl(values);
         const lowPrice=Number(values.minPrice),highPrice=Number(values.maxPrice),lowMiles=Number(values.minMiles),highMiles=Number(values.maxMiles);
-        const validInputs=values.minPrice!==''&&values.maxPrice!==''&&Number.isFinite(lowPrice)&&Number.isFinite(highPrice)&&lowPrice>=minimumPrice&&highPrice<=maximumPrice&&lowPrice<=highPrice&&values.minMiles!==''&&values.maxMiles!==''&&Number.isFinite(lowMiles)&&Number.isFinite(highMiles)&&lowMiles>=distanceMin&&highMiles<=distanceMax&&lowMiles<=highMiles;
+        const validPriceRange=values.minPrice!==''&&values.maxPrice!==''&&Number.isFinite(lowPrice)&&Number.isFinite(highPrice)&&lowPrice>=minimumPrice&&highPrice<=maximumPrice&&lowPrice<=highPrice;
+        const validDistanceRange=values.minMiles!==''&&values.maxMiles!==''&&Number.isFinite(lowMiles)&&Number.isFinite(highMiles)&&lowMiles>=distanceMin&&highMiles<=distanceMax&&lowMiles<=highMiles;
+        const validInputs=validPriceRange&&validDistanceRange;
+        for(const [key,active] of Object.entries({campus:values.campus!=='all',city:values.city!=='all',year:values.year!=='all',beds:values.beds!=='all',garage:values.garage!=='any',minPrice:values.minPrice!==String(minimumPrice),maxPrice:values.maxPrice!==String(maximumPrice)})) {
+          document.getElementById(ids[key]).closest('.control').classList.toggle('filter-active',active);
+        }
+        document.getElementById(ids.minPrice).setAttribute('aria-invalid',String(!validPriceRange));
+        document.getElementById(ids.maxPrice).setAttribute('aria-invalid',String(!validPriceRange));
+        const distanceActive=values.minMiles!==String(distanceMin)||values.maxMiles!==String(distanceMax);
+        document.querySelector('.distance-control').classList.toggle('filter-active',distanceActive);
+        document.getElementById(ids.minMiles).closest('.control').classList.toggle('filter-active',values.minMiles!==String(distanceMin));
+        document.getElementById(ids.maxMiles).closest('.control').classList.toggle('filter-active',values.maxMiles!==String(distanceMax));
+        document.getElementById(ids.minMiles).setAttribute('aria-invalid',String(!validDistanceRange));
+        document.getElementById(ids.maxMiles).setAttribute('aria-invalid',String(!validDistanceRange));
         const inactiveDistance=lowMiles<=distanceMin&&highMiles>=distanceMax;
         const matches=validInputs?records.filter(row=>{
           if(!row.validPrice||row.price===null||row.price<lowPrice||row.price>highPrice) return false;
@@ -1152,25 +1218,25 @@
         const countNode=document.getElementById('explore-count'),medianNode=document.getElementById('explore-median'),answer=document.getElementById('explore-answer'),chart=document.getElementById('explore-city-chart');
         countNode.textContent=integer.format(matches.length); chart.replaceChildren();
         if(!validInputs) {
-          medianNode.textContent='—'; answer.textContent='Enter a valid inclusive price and distance range within the available limits.'; answer.classList.add('no-data'); return;
+          medianNode.textContent='—'; answer.textContent='Correct the highlighted price or distance range. Matching results are cleared until both ranges are valid and within the available limits.'; answer.classList.add('no-data','invalid-input'); return;
         }
         if(!matches.length) {
           medianNode.textContent='—';
           const selectedLocation=mapLocations.find(location=>location.label===values.city);
           const campusConflict=values.city!=='all'&&values.campus!=='all'&&selectedLocation&&!selectedLocation.rows.some(row=>row.university===values.campus);
-          answer.textContent=campusConflict?'The selected city is outside the selected campus area. Choose a different campus or city; map locations remain selectable.':'No sales match these filters. Try widening one or more selections.';
-          answer.classList.add('no-data'); return;
+          answer.textContent=campusConflict?'The selected city is outside the selected campus area. Choose a different campus or city; map locations remain selectable.':'No sales match the current filters. Try widening one or more selections.';
+          answer.classList.add('no-data'); answer.classList.remove('invalid-input'); return;
         }
-        const overallMedian=median(matches.map(row=>row.price)); medianNode.textContent=inputDollars.format(overallMedian); answer.classList.remove('no-data');
-        answer.textContent=saleNoun(matches.length)+' match these filters; the median sale price is '+inputDollars.format(overallMedian)+'.';
+        const overallMedian=median(matches.map(row=>row.price)); medianNode.textContent=formatCurrency(overallMedian); answer.classList.remove('no-data','invalid-input');
+        answer.textContent=saleNoun(matches.length)+' match these filters; the median sale price is '+formatCurrency(overallMedian)+'.';
         const chartCities=[...cities].sort((a,b)=>b.medianPrice-a.medianPrice||a.label.localeCompare(b.label,'en-US'));
         const max=Math.max(...chartCities.map(city=>city.medianPrice));
         for(const city of chartCities) {
           const li=document.createElement('li'); const label=el('span',city.label,'metric-label');
-          const value=el('span',inputDollars.format(city.medianPrice)+' · '+saleNoun(city.count),'metric-value');
+          const value=el('span',formatCurrency(city.medianPrice)+' · '+saleNoun(city.count),'metric-value');
           const track=document.createElement('span');track.className='metric-track';track.setAttribute('aria-hidden','true');
           const bar=document.createElement('span');bar.className='metric-bar neutral';bar.style.width=(city.medianPrice/max*100)+'%';track.append(bar);
-          li.title=city.label+': median '+inputDollars.format(city.medianPrice)+' among '+saleNoun(city.count); li.append(label,value,track);chart.append(li);
+          li.title=city.label+': median '+formatCurrency(city.medianPrice)+' among '+saleNoun(city.count); li.append(label,value,track);chart.append(li);
         }
       };
       syncDistance();
@@ -1222,12 +1288,12 @@
         for(const key of ['campus','city','year','beds']) document.getElementById(ids[key]).value='all';
         document.getElementById(ids.minPrice).value=String(minimumPrice);document.getElementById(ids.maxPrice).value=String(maximumPrice);
         document.getElementById(ids.garage).value='any';minRange.value=String(distanceMin);maxRange.value=String(distanceMax);syncDistance();
-        document.getElementById('explore-action-status').textContent='Filters reset to all valid-price sales.';renderExplore();
+        const status=document.getElementById('explore-action-status');status.dataset.state='reset';status.textContent='Filters reset to all valid-price sales.';renderExplore();
       });
       document.getElementById('explore-copy-link').addEventListener('click',async()=>{
         const status=document.getElementById('explore-action-status');
-        try { await navigator.clipboard.writeText(location.href);status.textContent='Shareable link copied.'; }
-        catch(_) { status.textContent='Copy is unavailable here. Copy the current URL from your address bar.'; }
+        try { await navigator.clipboard.writeText(location.href);status.dataset.state='success';status.textContent='Shareable link copied.'; }
+        catch(_) { status.dataset.state='warning';status.textContent='Copy is unavailable here. Copy the current URL from your address bar.'; }
       });
       renderExplore();
     }
@@ -1241,6 +1307,11 @@
       const allMean=allPrices.reduce((sum,value)=>sum+value,0)/allPrices.length;
       const validMean=validPrices.reduce((sum,value)=>sum+value,0)/validPrices.length;
       const rank=data.q3.find(city=>city.label==='Athens, GA');
+      const excluded=data.total-data.eligible;
+      document.getElementById('p1-excluded-share').textContent=percent.format(excluded/data.total);
+      document.getElementById('p1-excluded-count').textContent=integer.format(excluded)+' of '+integer.format(data.total)+' sales';
+      document.getElementById('p1-mean-decrease').textContent=percent.format((rank.allMean-rank.validMean)/rank.allMean);
+      document.getElementById('p1-rank-change').textContent=ordinal(rank.allRank)+' → '+ordinal(rank.validRank);
       const metrics=[
         ['Mean sale price',dollars.format(allMean),dollars.format(validMean)],
         ['Median sale price',dollars.format(median(allPrices)),dollars.format(median(validPrices))],
@@ -1257,7 +1328,7 @@
       document.getElementById('cities').textContent=integer.format(data.cityCount);
       document.getElementById('eligible').textContent=integer.format(data.eligible);
       const q1winner=data.q1[0], q2winner=data.q2[0];
-      document.getElementById('q1-answer').textContent=q1winner.label+' has the highest median sale price at '+dollars.format(q1winner.q1)+' among valid sales.';
+      document.getElementById('q1-answer').textContent=q1winner.label+' has the highest median sale price at '+formatCurrency(q1winner.q1)+' among valid sales.';
       renderChart('q1-chart',data.q1,'q1',q1winner.label);
       document.getElementById('q2-answer').textContent=q2winner.label+' has the largest mean-to-median gap: its mean is '+percent.format(q2winner.gap)+' above its median.';
       renderComparison(data.q2,q2winner.label);
@@ -1265,10 +1336,10 @@
       for(const city of [...data.q2].sort((a,b)=>a.label.localeCompare(b.label,'en-US'))) {
         const row=document.createElement('tr'); if(city.label===q2winner.label) row.className='winner-row';
         const name=el('th',city.label); name.scope='row';
-        row.append(name,el('td',dollars.format(city.mean)),el('td',dollars.format(city.median)),el('td',percent.format(city.gap)));
+        row.append(name,el('td',formatCurrency(city.mean)),el('td',formatCurrency(city.median)),el('td',percent.format(city.gap)));
         body.append(row);
       }
-      document.getElementById('q2-cause').textContent=q2winner.label+'’s gap comes from a long upper tail: '+integer.format(q2winner.aboveMaximum)+' sales exceed $5 million, including one recorded at '+dollars.format(q2winner.maxPrice)+'. These unusually high values pull the mean upward much more than the median.';
+      document.getElementById('q2-cause').textContent=q2winner.label+'’s gap comes from a long upper tail: '+integer.format(q2winner.aboveMaximum)+' sales exceed $5 million, including one recorded at '+formatCurrency(q2winner.maxPrice)+'. These unusually high values pull the mean upward much more than the median.';
       renderQ3(data);
       renderQ4(data.q4);
       renderQ5(data.q5);
