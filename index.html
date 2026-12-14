@@ -928,7 +928,7 @@
         tableBody.replaceChildren();
         const key=exploreSort.key,direction=exploreSort.direction==='asc'?1:-1;
         const sorted=[...cities].sort((a,b)=>{
-          const left=a[key],right=b[key];
+          const left=key==='city'?a.label:a[key],right=key==='city'?b.label:b[key];
           if(left===null&&right===null) return a.label.localeCompare(b.label,'en-US');
           if(left===null) return 1;if(right===null) return -1;
           const comparison=key==='city'?String(left).localeCompare(String(right),'en-US'):left-right;
